@@ -1,0 +1,41 @@
+<?php
+include '../../config/koneksi.php';
+include '../../includes/header.php';
+include '../../includes/sidebar.php';
+
+$data = mysqli_query($koneksi, "SELECT * FROM anggota");
+?>
+
+<h4 class="mb-3">Data Anggota</h4>
+
+<a href="tambah_anggota.php" class="btn btn-primary mb-3">+ Tambah Anggota</a>
+
+<table class="table table-bordered table-striped">
+    <tr>
+        <th>ID</th>
+        <th>Nama</th>
+        <th>Alamat</th>
+        <th>No HP</th>
+        <th>Status</th>
+        <th>Keterangan</th>
+        <th>Aksi</th>
+    </tr>
+
+    <?php $no=1; while($row = mysqli_fetch_assoc($data)): ?>
+    <tr>
+        <td><?= $row['id_anggota'] ?></td>
+        <td><?= $row['nama'] ?></td>
+        <td><?= $row['alamat'] ?></td>
+        <td><?= $row['no_tlp'] ?></td>
+        <td><?= $row['status'] ?></td>
+        <td><?= $row['ket'] ?></td>
+
+        <td>
+            <a href="edit_anggota.php?id=<?= $row['id_anggota'] ?>" class="btn btn-warning btn-sm">Edit</a>
+            <a href="hapus_anggota.php?id=<?= $row['id_anggota'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus data?')">Hapus</a>
+        </td>
+    </tr>
+    <?php endwhile; ?>
+</table>
+
+<?php include '../../includes/footer.php'; ?>
