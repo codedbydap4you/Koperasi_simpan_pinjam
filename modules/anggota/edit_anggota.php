@@ -9,8 +9,8 @@ if (isset($_POST['update'])) {
     mysqli_query($koneksi, "UPDATE anggota SET
         nama='$_POST[nama]',
         alamat='$_POST[alamat]',
-        tmp_lhr='$_POST[tmp_lhr]',
         tgl_lhr='$_POST[tgl_lhr]',
+        tmp_lhr='$_POST[tmp_lhr]',
         j_kel='$_POST[j_kel]',
         no_tlp='$_POST[no_tlp]',
         status='$_POST[status]',
@@ -32,7 +32,7 @@ if (isset($_POST['update'])) {
     <input type="text" name="nama" value="<?= $data['nama'] ?>" class="form-control mb-2" placeholder="nama">
     <input type="text" name="alamat" value="<?= $data['alamat'] ?>" class="form-control mb-2" placeholder="alamat">
     <input type="text" name="tmp_lhr" value="<?= $data['tmp_lhr'] ?>" class="form-control mb-2" placeholder="tempat lahir">
-    <input type="date" name="tgl_lhr" value="<?= $data['tgl_lhr'] ?>" class="form-control mb-2" placeholder="tanggal lahir">
+    <input type="date" name="tgl_lhr" value="<?= $data['tgl_lhr'] ?>" class="form-control mb-2">
 
     <select name="j_kel" class="form-control mb-2">
         <option value="L" <?= $data['j_kel']=='L'?'selected':'' ?>>Laki-laki</option>

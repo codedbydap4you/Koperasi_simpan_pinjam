@@ -15,6 +15,8 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
         <th>ID</th>
         <th>Nama</th>
         <th>Alamat</th>
+        <th>Tempat/Tanggal Lahir</th>
+        <th>J.kelamin</th>
         <th>No HP</th>
         <th>Status</th>
         <th>Keterangan</th>
@@ -26,6 +28,8 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
         <td><?= $row['id_anggota'] ?></td>
         <td><?= $row['nama'] ?></td>
         <td><?= $row['alamat'] ?></td>
+        <td><?= $row['tmp_lhr'] ?>, <?= $row['tgl_lhr'] ?></td>
+        <td><?= $row['j_kel'] ?></td>
         <td><?= $row['no_tlp'] ?></td>
         <td><?= $row['status'] ?></td>
         <td><?= $row['ket'] ?></td>

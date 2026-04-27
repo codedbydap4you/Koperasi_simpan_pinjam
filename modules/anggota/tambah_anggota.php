@@ -21,9 +21,9 @@ if (isset($_POST['simpan'])) {
     mysqli_query($koneksi, "INSERT INTO anggota VALUES (
         '$id',
         '$_POST[nama]',
-        '$_POST[alamat]',
-        '$_POST[tmp_lhr]',
+        '$_POST[alamat]',    /* urutan variabel di samakan dg database */
         '$_POST[tgl_lhr]',
+        '$_POST[tmp_lhr]',
         '$_POST[j_kel]',
         '$_POST[status]',
         '$_POST[no_tlp]',
@@ -48,7 +48,7 @@ if (isset($_POST['simpan'])) {
     <input type="text" name="nama" class="form-control mb-2" placeholder="Nama" required>
     <input type="text" name="alamat" class="form-control mb-2" placeholder="Alamat">
     <input type="text" name="tmp_lhr" class="form-control mb-2" placeholder="Tempat Lahir">
-    <input type="date" name="tgl_lhr" class="form-control mb-2">
+    <input type="date" name="tgl_lhr" class="form-control mb-2"placeholder="Tanggal lahir">
 
     <select name="j_kel" class="form-control mb-2">
         <option value="L">Laki-laki</option>
