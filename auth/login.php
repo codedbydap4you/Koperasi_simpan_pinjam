@@ -2,34 +2,44 @@
 session_start();
 include '../config/koneksi.php';
 
-// PROSES LOGIN
 if (isset($_POST['login'])) {
 
     $username = $_POST['username'];
-    $password = $_POST['password'];
+    $password = md5($_POST['password']);
 
-    $query = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi WHERE username='$username'");
+    // ambil dari tabel user
+    $query = mysqli_query($koneksi, "SELECT * FROM data_user WHERE username='$username'");
     $data  = mysqli_fetch_assoc($query);
 
     if ($data) {
+
+        // kalau masih plain text (sementara)
         if ($password == $data['password']) {
 
             $_SESSION['login'] = true;
-            $_SESSION['id_petugas'] = $data['id_petugas'];
-            $_SESSION['nama'] = $data['nama'];
+            $_SESSION['role'] = $data['role'];
+            $_SESSION['id_ref'] = $data['id_ref'];
 
-            header("Location: ../index.php");
+            // redirect sesuai role
+            if ($data['role'] == 'admin') {
+                header("Location: ../admin/dashboard.php");
+            } elseif ($data['role'] == 'petugas') {
+                header("Location: ../index.php");
+            } elseif ($data['role'] == 'anggota') {
+                header("Location: ../anggota/dashboard.php");
+            }
+
             exit;
 
         } else {
             $error = "Password salah!";
         }
+
     } else {
         $error = "Username tidak ditemukan!";
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
