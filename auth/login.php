@@ -22,11 +22,11 @@ if (isset($_POST['login'])) {
 
             // redirect sesuai role
             if ($data['role'] == 'admin') {
-                header("Location: ../admin/dashboard.php");
+                header("Location: ../index.php");
             } elseif ($data['role'] == 'petugas') {
                 header("Location: ../index.php");
             } elseif ($data['role'] == 'anggota') {
-                header("Location: ../anggota/dashboard.php");
+                header("Location: ../index.php");
             }
 
             exit;

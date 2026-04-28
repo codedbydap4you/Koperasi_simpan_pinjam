@@ -1,3 +1,5 @@
+
+
 <!-- SIDEBAR -->
 <div class="col-md-3 col-lg-2 d-md-block bg-white sidebar shadow-sm p-0" style="min-height: 100vh;">
     
@@ -11,7 +13,8 @@
             <a class="nav-link" href="<?= BASE_URL ?>index.php">Dashboard</a>
 
         </li>
-
+        
+        <?php if ($role == 'admin' || $role == 'petugas'): ?>
         <li class="nav-item mt-2">
             <small class="text-muted px-2">MASTER DATA</small>
         </li>
@@ -27,6 +30,7 @@
                 🧑‍💼 Petugas
             </a>
         </li>
+        <?php endif; ?>
 
         <li class="nav-item mt-3">
             <small class="text-muted px-2">TRANSAKSI</small>

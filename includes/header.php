@@ -1,5 +1,9 @@
 <?php
+session_start();
+
 include __DIR__ . '/../config/url.php';
+
+$role = $_SESSION['role'] ?? null;
 ?>
 
 <!DOCTYPE html>

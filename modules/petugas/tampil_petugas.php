@@ -8,7 +8,9 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
 
 <h4 class="mb-3">Data Petugas</h4>
 
-<a href="tambah_petugas.php" class="btn btn-primary mb-3">+ Tambah Petugas</a>
+<?php if ($role == 'admin'): ?>
+    <a href="tambah_petugas.php" class="btn btn-primary mb-3">+ Tambah Petugas</a>
+<?php endif; ?>
 
 <table class="table table-bordered table-striped">
     <tr>
@@ -19,7 +21,10 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
          <th>J.kelamin</th>
         <th>No HP</th>
         <th>Keterangan</th>
-        <th>Aksi</th>
+        
+        <?php if ($role == 'admin'): ?>
+            <th>Aksi</th>
+        <?php endif; ?>
     </tr>
 
     <?php $no=1; while($row = mysqli_fetch_assoc($data)): ?>
@@ -31,11 +36,15 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
         <td><?= $row['j_kel'] ?></td>
         <td><?= $row['no_tlp'] ?></td>
         <td><?= $row['ket'] ?></td>
+
+        <?php if ($role == 'admin'): ?>
         <td>
             <a href="edit_petugas.php?id=<?= $row['id_petugas'] ?>" class="btn btn-warning btn-sm">Edit</a>
             <a href="hapus_petugas.php?id=<?= $row['id_petugas'] ?>" class="btn btn-danger btn-sm"
                onclick="return confirm('Hapus data?')">Hapus</a>
         </td>
+        <?php endif; ?>
+
     </tr>
     <?php endwhile; ?>
 </table>
