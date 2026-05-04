@@ -16,7 +16,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
         <th>Nama</th>
         <th>Alamat</th>
         <th>Tempat/Tanggal Lahir</th>
-        <th>J.kelamin</th>
+        <th>J.K</th>
         <th>No HP</th>
         <th>Status</th>
         <th>Keterangan</th>
