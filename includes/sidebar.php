@@ -76,13 +76,18 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
             <div class="collapse <?= $openTransaksi ? 'show' : '' ?>" id="menuTransaksi">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/simpanan/setoran.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/transaksi/setoran.php">
                             ⬆️ Setoran
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/simpanan/penarikan.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/transaksi/penarikan.php">
                             ⬇️ Penarikan
+                        </a>
+                    </li>
+                       <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/transaksi/koreksi_setoran.php">
+                            ⬇️ Koreksi Transaksi
                         </a>
                     </li>
                 </ul>
