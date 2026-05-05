@@ -18,7 +18,8 @@ $id = "A" . str_pad($urutan, 3, "0", STR_PAD_LEFT);
 
 if (isset($_POST['simpan'])) {
 
-    mysqli_query($koneksi, "INSERT INTO anggota VALUES (
+    mysqli_query($koneksi, "INSERT INTO anggota 
+    (id_anggota, nama, alamat, tgl_lhr, tmp_lhr, j_kel, status, no_tlp, ket) VALUES (
         '$id',
         '$_POST[nama]',
         '$_POST[alamat]',    /* urutan variabel di samakan dg database */

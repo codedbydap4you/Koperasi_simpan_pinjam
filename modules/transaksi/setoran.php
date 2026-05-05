@@ -3,11 +3,11 @@ include '../../config/koneksi.php';
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 
-// ambil data anggota & jenis
+// ambil data
 $anggota = mysqli_query($koneksi, "SELECT * FROM anggota");
 $jenis   = mysqli_query($koneksi, "SELECT * FROM jenis_simpanan WHERE status='aktif'");
 
-// buat kode transaksi otomatis
+// kode transaksi
 $tgl = date('Ymd');
 $cek = mysqli_query($koneksi, "SELECT MAX(kode_transaksi) as kode FROM simpanan WHERE kode_transaksi LIKE 'SET-$tgl%'");
 $data_kode = mysqli_fetch_assoc($cek);
@@ -22,19 +22,31 @@ $kode_transaksi = "SET-$tgl-" . sprintf("%04d", $urutan);
 
 // simpan
 if(isset($_POST['simpan'])){
-    mysqli_query($koneksi, "INSERT INTO simpanan 
-    (kode_transaksi, tanggal, id_anggota, id_jenis_simpanan, tipe, jumlah, keterangan)
-    VALUES (
-        '$kode_transaksi',
-        NOW(),
-        '$_POST[id_anggota]',
-        '$_POST[id_jenis]',
-        'setoran',
-        '$_POST[jumlah]',
-        '$_POST[keterangan]'
-    )");
 
-    echo "<script>alert('Setoran berhasil');location='koreksi_setoran.php';</script>";
+    $anggota_id = $_POST['anggota_id'];
+    $id_jenis   = $_POST['id_jenis'];
+    $jumlah     = $_POST['jumlah'];
+    $keterangan = $_POST['keterangan'];
+
+    // validasi sederhana
+    if($anggota_id == "" || $id_jenis == "" || $jumlah == ""){
+        echo "<script>alert('Data belum lengkap!');</script>";
+    } else {
+
+        mysqli_query($koneksi, "INSERT INTO simpanan 
+        (kode_transaksi, tanggal, anggota_id, id_jenis_simpanan, tipe, jumlah, keterangan)
+        VALUES (
+            '$kode_transaksi',
+            NOW(),
+            '$anggota_id',
+            '$id_jenis',
+            'setoran',
+            '$jumlah',
+            '$keterangan'
+        )");
+
+        echo "<script>alert('Setoran berhasil');location='koreksi_setoran.php';</script>";
+    }
 }
 ?>
 
@@ -55,11 +67,13 @@ if(isset($_POST['simpan'])){
 
             <div class="mb-2">
                 <label>Anggota</label>
-                <select name="id_anggota" class="form-control form-control-sm" required>
+                <select name="anggota_id" class="form-control form-control-sm" required>
                     <option value="">-- Pilih Anggota --</option>
-                    <?php while($a = mysqli_fetch_assoc($anggota)): ?>
-                        <option value="<?= $a['id_anggota'] ?>"><?= $a['nama'] ?></option>
-                    <?php endwhile; ?>
+                    <?php while($d = mysqli_fetch_array($anggota)){ ?>
+                        <option value="<?= $d['id'] ?>">
+                            <?= $d['id_anggota'] ?> - <?= $d['nama'] ?>
+                        </option>
+                    <?php } ?>
                 </select>
             </div>
 
@@ -67,9 +81,11 @@ if(isset($_POST['simpan'])){
                 <label>Jenis Simpanan</label>
                 <select name="id_jenis" class="form-control form-control-sm" required>
                     <option value="">-- Pilih Jenis --</option>
-                    <?php while($j = mysqli_fetch_assoc($jenis)): ?>
-                        <option value="<?= $j['id'] ?>"><?= $j['nama_jenis'] ?></option>
-                    <?php endwhile; ?>
+                    <?php while($j = mysqli_fetch_assoc($jenis)){ ?>
+                        <option value="<?= $j['id'] ?>">
+                            <?= $j['nama_jenis'] ?>
+                        </option>
+                    <?php } ?>
                 </select>
             </div>
 
@@ -98,7 +114,7 @@ if(isset($_POST['simpan'])){
         PROSES SETORAN
     </button>
 
-    <a href="index.php" class="btn btn-secondary btn-sm">Kembali</a>
+    <a href="koreksi_setoran.php" class="btn btn-secondary btn-sm">Kembali</a>
 
 </form>
 

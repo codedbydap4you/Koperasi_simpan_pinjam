@@ -1,18 +1,11 @@
 <?php
 include '../../config/koneksi.php';
 
-// AUTO ID
-$query = mysqli_query($koneksi, "SELECT MAX(id_petugas) as kode FROM petugas_koperasi");
-$data  = mysqli_fetch_assoc($query);
+// AUTO ID — ambil angka terbesar dari id_petugas format P001, P002, dst
+$query  = mysqli_query($koneksi, "SELECT MAX(CAST(RIGHT(id_petugas, LENGTH(id_petugas)-1) AS UNSIGNED)) as urutan FROM petugas_koperasi");
+$data   = mysqli_fetch_assoc($query);
 
-$kode = $data['kode'];
-
-if ($kode) {
-    $urutan = (int) substr($kode, 1, 3);
-    $urutan++;
-} else {
-    $urutan = 1;
-}
+$urutan = ($data['urutan'] !== null) ? (int)$data['urutan'] + 1 : 1;
 
 $id = "P" . str_pad($urutan, 3, "0", STR_PAD_LEFT);
 
