@@ -1,3 +1,13 @@
+<?php
+// Deteksi path URL saat ini untuk menentukan dropdown mana yang harus terbuka
+$currentUri = $_SERVER['REQUEST_URI'];
+
+$openMaster    = (strpos($currentUri, '/master/')    !== false || strpos($currentUri, '/petugas/') !== false);
+$openTransaksi = (strpos($currentUri, '/simpanan/')  !== false);
+$openPinjaman  = (strpos($currentUri, '/pinjaman/')  !== false || strpos($currentUri, '/angsuran/') !== false);
+$openLaporan   = (strpos($currentUri, '/laporan/')   !== false);
+$openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
+?>
 
 <!-- SIDEBAR -->
 <div class="col-md-3 col-lg-2 d-md-block bg-white sidebar shadow-sm p-0" style="min-height: 100vh;">
@@ -28,11 +38,12 @@
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
                data-bs-toggle="collapse" href="#menuMasterData" role="button"
-               aria-expanded="false" aria-controls="menuMasterData">
+               aria-expanded="<?= $openMaster ? 'true' : 'false' ?>"
+               aria-controls="menuMasterData">
                 <span>🗂️ Master Data</span>
                 <span class="ms-auto">&#x25BE;</span>
             </a>
-            <div class="collapse" id="menuMasterData">
+            <div class="collapse <?= $openMaster ? 'show' : '' ?>" id="menuMasterData">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/master/jenis_simpanan/index.php">
@@ -40,7 +51,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/master/jenis_pinjaman.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/master/jenis_pinjaman/index.php">
                             📋 Jenis Pinjaman
                         </a>
                     </li>
@@ -57,11 +68,12 @@
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
                data-bs-toggle="collapse" href="#menuTransaksi" role="button"
-               aria-expanded="false" aria-controls="menuTransaksi">
+               aria-expanded="<?= $openTransaksi ? 'true' : 'false' ?>"
+               aria-controls="menuTransaksi">
                 <span>💰 Transaksi</span>
                 <span class="ms-auto">&#x25BE;</span>
             </a>
-            <div class="collapse" id="menuTransaksi">
+            <div class="collapse <?= $openTransaksi ? 'show' : '' ?>" id="menuTransaksi">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/simpanan/setoran.php">
@@ -81,11 +93,12 @@
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
                data-bs-toggle="collapse" href="#menuPinjaman" role="button"
-               aria-expanded="false" aria-controls="menuPinjaman">
+               aria-expanded="<?= $openPinjaman ? 'true' : 'false' ?>"
+               aria-controls="menuPinjaman">
                 <span>📄 Pinjaman</span>
                 <span class="ms-auto">&#x25BE;</span>
             </a>
-            <div class="collapse" id="menuPinjaman">
+            <div class="collapse <?= $openPinjaman ? 'show' : '' ?>" id="menuPinjaman">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan.php">
@@ -125,11 +138,12 @@
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
                data-bs-toggle="collapse" href="#menuLaporan" role="button"
-               aria-expanded="false" aria-controls="menuLaporan">
+               aria-expanded="<?= $openLaporan ? 'true' : 'false' ?>"
+               aria-controls="menuLaporan">
                 <span>📊 Laporan</span>
                 <span class="ms-auto">&#x25BE;</span>
             </a>
-            <div class="collapse" id="menuLaporan">
+            <div class="collapse <?= $openLaporan ? 'show' : '' ?>" id="menuLaporan">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/laporan/laporan_simpanan.php">
@@ -154,11 +168,12 @@
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
                data-bs-toggle="collapse" href="#menuPengaturan" role="button"
-               aria-expanded="false" aria-controls="menuPengaturan">
+               aria-expanded="<?= $openPengaturan ? 'true' : 'false' ?>"
+               aria-controls="menuPengaturan">
                 <span>⚙️ Pengaturan</span>
                 <span class="ms-auto">&#x25BE;</span>
             </a>
-            <div class="collapse" id="menuPengaturan">
+            <div class="collapse <?= $openPengaturan ? 'show' : '' ?>" id="menuPengaturan">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pengaturan/profil.php">

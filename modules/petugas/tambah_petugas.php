@@ -26,6 +26,7 @@ if (isset($_POST['simpan'])) {
         '$_POST[tmp_lhr]',
         '$_POST[tgl_lhr]',
         '$_POST[j_kel]',
+        '$_POST[status]',
         '$_POST[ket]'
     )");
 
@@ -55,6 +56,11 @@ if (isset($_POST['simpan'])) {
     </select>
 
     <input type="text" name="no_tlp" class="form-control mb-2" placeholder="No HP">
+
+    <select name="status" class="form-control mb-2">
+        <option value="Aktif">Aktif</option>
+        <option value="Tidak Aktif">Tidak Aktif</option>
+    </select>
 
     <textarea name="ket" class="form-control mb-2" placeholder="Keterangan"></textarea>
 

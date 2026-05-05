@@ -49,15 +49,13 @@ $data = mysqli_query($koneksi, "SELECT * FROM jenis_simpanan");
 
         <td class="text-center">
             <a href="edit.php?id=<?= $row['id'] ?>" 
-               class="btn btn-warning btn-sm aksi-btn" title="Edit">
-               ✏️
+               class="bi bi-pencil-square btn btn-warning btn-sm aksi-btn" title="Edit">
             </a>
 
             <a href="hapus.php?id=<?= $row['id'] ?>" 
-               class="btn btn-danger btn-sm aksi-btn"
+               class="bi bi-trash btn btn-danger btn-sm aksi-btn"
                onclick="return confirm('Hapus data?')" 
                title="Hapus">
-               🗑️
             </a>
         </td>
     </tr>

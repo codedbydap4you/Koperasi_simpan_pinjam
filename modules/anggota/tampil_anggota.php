@@ -34,9 +34,14 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
         <td><?= $row['status'] ?></td>
         <td><?= $row['ket'] ?></td>
 
-        <td>
-            <a href="edit_anggota.php?id=<?= $row['id_anggota'] ?>" class="btn btn-warning btn-sm">Edit</a>
-            <a href="hapus_anggota.php?id=<?= $row['id_anggota'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus data?')">Hapus</a>
+        <td class="text-center">
+            <a href="edit_anggota.php?id=<?= $row['id_anggota'] ?>" 
+               class="bi bi-pencil-square btn btn-warning btn-sm" title="Edit">
+            </a>
+            <a href="hapus_anggota.php?id=<?= $row['id_anggota'] ?>" 
+               class="bi bi-trash btn btn-danger btn-sm"
+               onclick="return confirm('Hapus data?')" title="Hapus">
+            </a>
         </td>
     </tr>
     <?php endwhile; ?>

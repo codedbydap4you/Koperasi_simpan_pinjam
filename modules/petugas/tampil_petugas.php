@@ -20,6 +20,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
         <th>Tempat/Tanggal Lahir</th>
          <th>J.K</th>
         <th>No HP</th>
+        <th>Status</th>
         <th>Keterangan</th>
         
         <?php if ($role == 'admin'): ?>
@@ -35,13 +36,18 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
         <td><?= $row['tmp_lhr'] ?>, <?= $row['tgl_lhr'] ?></td>
         <td><?= $row['j_kel'] ?></td>
         <td><?= $row['no_tlp'] ?></td>
+        <td><?= $row['status'] ?></td>
         <td><?= $row['ket'] ?></td>
 
         <?php if ($role == 'admin'): ?>
-        <td>
-            <a href="edit_petugas.php?id=<?= $row['id_petugas'] ?>" class="btn btn-warning btn-sm">Edit</a>
-            <a href="hapus_petugas.php?id=<?= $row['id_petugas'] ?>" class="btn btn-danger btn-sm"
-               onclick="return confirm('Hapus data?')">Hapus</a>
+        <td class="text-center">
+            <a href="edit_petugas.php?id=<?= $row['id_petugas'] ?>" 
+               class="bi bi-pencil-square btn btn-warning btn-sm" title="Edit">
+            </a>
+            <a href="hapus_petugas.php?id=<?= $row['id_petugas'] ?>" 
+               class="bi bi-trash btn btn-danger btn-sm"
+               onclick="return confirm('Hapus data?')" title="Hapus">
+            </a>
         </td>
         <?php endif; ?>
 

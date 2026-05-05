@@ -13,6 +13,7 @@ if (isset($_POST['update'])) {
         tmp_lhr='$_POST[tmp_lhr]',
         tgl_lhr='$_POST[tgl_lhr]',
         j_kel='$_POST[j_kel]',
+        status='$_POST[status]',
         ket='$_POST[ket]'
         WHERE id_petugas='$id'
     ");
@@ -43,6 +44,11 @@ if (isset($_POST['update'])) {
     </select>
 
     <input type="text" name="no_tlp" value="<?= $data['no_tlp'] ?>" class="form-control mb-2" placeholder="No HP">
+
+    <select name="status" class="form-control mb-2">
+        <option value="Aktif" <?= $data['status']=='Aktif'?'selected':'' ?>>Aktif</option>
+        <option value="Tidak Aktif" <?= $data['status']=='Tidak Aktif'?'selected':'' ?>>Tidak Aktif</option>
+    </select>
 
     <textarea name="ket" class="form-control mb-2" placeholder="Keterangan"><?= $data['ket'] ?></textarea>
 
