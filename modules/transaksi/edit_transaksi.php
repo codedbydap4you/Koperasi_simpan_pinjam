@@ -48,10 +48,10 @@ if(isset($_POST['update'])){
                 <label>Anggota</label>
                 <select name="id_anggota" class="form-control form-control-sm" required>
                     <?php while($a = mysqli_fetch_assoc($anggota)): ?>
-                        <option value="<?= $a['id_anggota'] ?>" 
-                            <?= $a['id_anggota']==$data['id_anggota']?'selected':'' ?>>
-                            <?= $a['nama'] ?>
-                        </option>
+                                    <option value="<?= $a['id'] ?>" 
+                    <?= $a['id']==$data['anggota_id']?'selected':'' ?>>
+                    <?= $a['nama'] ?>
+                </option>
                     <?php endwhile; ?>
                 </select>
             </div>

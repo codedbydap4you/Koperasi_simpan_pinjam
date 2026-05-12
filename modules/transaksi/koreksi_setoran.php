@@ -27,8 +27,6 @@ $data = mysqli_query($koneksi, "
 
 <h4 class="mb-3">Data Simpanan Anggota</h4>
 
-<a href="tambah.php" class="btn btn-primary btn-sm mb-3">+ Tambah</a>
-
 <div class="table-responsive">
 <table class="table table-bordered table-striped table-sm">
     <tr>

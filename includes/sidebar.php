@@ -25,15 +25,16 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
             </a>
         </li>
 
+        <?php if ($role == 'admin' || $role == 'petugas'): ?>
+
         <!-- Data Anggota -->
         <li class="nav-item">
             <a class="nav-link text-dark" href="<?= BASE_URL ?>modules/anggota/tampil_anggota.php">
                 👤 Data Anggota
             </a>
         </li>
-
-        <?php if ($role == 'admin' || $role == 'petugas'): ?>
-
+        <?php endif; ?>
+        <?php if ($role == 'admin'): ?>
         <!-- Master Data Dropdown -->
         <li class="nav-item">
             <a class="nav-link text-dark d-flex justify-content-between align-items-center"
@@ -63,6 +64,10 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
                 </ul>
             </div>
         </li>
+        
+        <?php endif; ?>
+
+        <?php if ($role == 'admin' || $role == 'petugas'): ?>
 
         <!-- Transaksi Dropdown -->
         <li class="nav-item">
@@ -106,8 +111,13 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
             <div class="collapse <?= $openPinjaman ? 'show' : '' ?>" id="menuPinjaman">
                 <ul class="nav flex-column ms-3 border-start ps-2">
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/persetujuan_pengajuan_adm.php">
                             📝 Pengajuan Pinjaman
+                        </a>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan_pinjaman.php">
+                            ✅ Pengajuan
                         </a>
                     </li>
                     <li class="nav-item">

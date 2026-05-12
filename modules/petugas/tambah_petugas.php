@@ -11,17 +11,19 @@ $id = "P" . str_pad($urutan, 3, "0", STR_PAD_LEFT);
 
 if (isset($_POST['simpan'])) {
 
-    mysqli_query($koneksi, "INSERT INTO petugas_koperasi VALUES (
-        '$id',
-        '$_POST[nama]',
-        '$_POST[alamat]',    /* urutan variabel di samakan dg database */
-        '$_POST[no_tlp]',
-        '$_POST[tmp_lhr]',
-        '$_POST[tgl_lhr]',
-        '$_POST[j_kel]',
-        '$_POST[status]',
-        '$_POST[ket]'
-    )");
+   mysqli_query($koneksi, "INSERT INTO petugas_koperasi 
+        (id_petugas, nama, alamat, no_tlp, tmp_lhr, tgl_lhr, j_kel, status, ket)
+        VALUES (
+            '$id',
+            '$_POST[nama]',
+            '$_POST[alamat]',
+            '$_POST[no_tlp]',
+            '$_POST[tmp_lhr]',
+            '$_POST[tgl_lhr]',
+            '$_POST[j_kel]',
+            '$_POST[status]',
+            '$_POST[ket]'
+        )");
 
     header("Location: tampil_petugas.php");
 }
