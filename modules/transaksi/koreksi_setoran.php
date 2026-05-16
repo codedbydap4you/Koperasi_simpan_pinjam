@@ -27,8 +27,11 @@ $data = mysqli_query($koneksi, "
 
 <h4 class="mb-3">Data Simpanan Anggota</h4>
 
+  <!-- Search Input -->
+                <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
+
 <div class="table-responsive">
-<table class="table table-bordered table-striped table-sm">
+<table class="table table-bordered table-striped table-sm" id="tabeltransaksi">
     <tr>
         <th>No</th>
         <th>Kode</th>
@@ -65,5 +68,18 @@ $data = mysqli_query($koneksi, "
     <?php endwhile; ?>
 </table>
 </div>
+
+<script>
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tabeltransaksi tbody tr");
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+
+</script>
 
 <?php include '../../includes/footer.php'; ?>

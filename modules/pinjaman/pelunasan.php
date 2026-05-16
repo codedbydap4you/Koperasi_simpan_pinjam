@@ -160,7 +160,9 @@ include '../../includes/sidebar.php';
                             <th>Sisa Pokok+Bunga</th>
                             <th>Denda Berjalan</th>
                             <th>Status</th>
-                            <th>Aksi</th>
+                            <?php if ($role == 'admin'): ?>
+                                <th>Aksi</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -201,6 +203,8 @@ include '../../includes/sidebar.php';
                             <td><strong>Rp <?= number_format($row['sisa_pinjaman'], 0, ',', '.') ?></strong></td>
                             <td class="<?= $total_denda > 0 ? 'text-danger fw-bold' : '' ?>">Rp <?= number_format($total_denda, 0, ',', '.') ?></td>
                             <td><?= $badge ?></td>
+
+                            <?php if ($role == 'admin'): ?>
                             <td>
                                 <?php if($row['status'] == 'dicairkan'): ?>
                                     <button title="Pelunasan" type="button" class="btn btn-sm btn-success bi bi-cash text-white" data-bs-toggle="modal" data-bs-target="#modalPelunasan<?= $id_pinjaman ?>">
@@ -263,6 +267,7 @@ include '../../includes/sidebar.php';
                                     <button class="btn btn-sm btn-success bi bi-cash text-white" title="Sudah Lunas" disabled></button>
                                 <?php endif; ?>
                             </td>
+                            <?php endif; ?>
                         </tr>
                         <?php endwhile; ?>
                     </tbody>

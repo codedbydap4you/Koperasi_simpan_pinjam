@@ -8,11 +8,19 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
 
 <h4 class="mb-3">Data Petugas</h4>
 
-<?php if ($role == 'admin'): ?>
-    <a href="tambah_petugas.php" class="btn btn-primary mb-3">+ Tambah Petugas</a>
-<?php endif; ?>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <?php if ($role == 'admin'): ?>
+        <a href="tambah_petugas.php" class="btn btn-primary">+ Tambah Petugas</a>
+    <?php else: ?>
+        <div></div>
+    <?php endif; ?>
 
-<table class="table table-bordered table-striped">
+    <!-- Search Input -->
+    <input type="text" id="searchInput" class="form-control w-25" placeholder="Cari data...">
+</div>
+
+<table class="table table-bordered table-striped" id="tabelPetugas">
+    <thead>
     <tr>
         <th>ID</th>
         <th>Nama</th>
@@ -27,7 +35,8 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
             <th>Aksi</th>
         <?php endif; ?>
     </tr>
-
+    </thead>
+    <tbody>
     <?php $no=1; while($row = mysqli_fetch_assoc($data)): ?>
     <tr>
         <td><?= $row['id_petugas'] ?></td>
@@ -53,6 +62,19 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
 
     </tr>
     <?php endwhile; ?>
+    </tbody>
 </table>
+
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tabelPetugas tbody tr");
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
 
 <?php include '../../includes/footer.php'; ?>

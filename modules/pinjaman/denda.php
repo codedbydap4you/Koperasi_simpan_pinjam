@@ -71,6 +71,14 @@ include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
 
+<style>
+    .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+        white-space: nowrap;
+    }
+</style>
+
 <div class="container-fluid">
     <h4 class="mb-4">Manajemen Denda & Keterlambatan</h4>
 
@@ -130,7 +138,7 @@ include '../../includes/sidebar.php';
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover text-sm">
+                <table class="table table-sm table-bordered table-hover text-sm">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Pinjaman</th>
@@ -138,7 +146,7 @@ include '../../includes/sidebar.php';
                             <th>Angsuran Ke</th>
                             <th>Jatuh Tempo</th>
                             <th>Telat (Hari)</th>
-                            <th>P + B</th>
+                            <th>Pokok + Bunga</th>
                             <th>Denda</th>
                             <th>Total Tagihan</th>
                             <th>Status</th>

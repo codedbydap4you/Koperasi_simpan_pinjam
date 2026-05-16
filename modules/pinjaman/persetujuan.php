@@ -18,12 +18,15 @@ include '../../includes/sidebar.php';
 ?>
 
 <div class="container-fluid">
-    <h4 class="mb-4">Data Pinjaman Diproses (Disetujui/Ditolak)</h4>
+    <h4 class="mb-4">Data Pinjaman Disetujui</h4>
+
+        <!-- Search Input -->
+                <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
 
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-striped table-hover text-sm">
+                <table class="table table-bordered table-striped table-hover text-sm" id="tabelpinjaman_disetujui">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Pinjaman</th>
@@ -82,5 +85,18 @@ include '../../includes/sidebar.php';
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tabelpinjaman_disetujui tbody tr");
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+
+</script>
 
 <?php include '../../includes/footer.php'; ?>
