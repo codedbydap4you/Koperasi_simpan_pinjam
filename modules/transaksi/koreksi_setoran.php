@@ -7,7 +7,7 @@ include '../../includes/sidebar.php';
 $data = mysqli_query($koneksi, "
     SELECT s.*, a.nama, j.nama_jenis 
     FROM simpanan s
-    JOIN anggota a ON s.anggota_id = a.id
+    JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(s.anggota_id, 3, '0'))
     JOIN jenis_simpanan j ON s.id_jenis_simpanan = j.id
     ORDER BY s.id DESC
 ");
@@ -58,12 +58,8 @@ $data = mysqli_query($koneksi, "
 
         <td class="text-center">
             <a href="edit_transaksi.php?id=<?= $row['id'] ?>" 
-               class="btn btn-warning btn-sm aksi-btn" title="Edit">✏️</a>
+               class="bi bi-pencil-square btn btn-warning btn-sm aksi-btn" title="Edit"></a>
 
-            <a href="hapus_transaksi.php?id=<?= $row['id'] ?>" 
-               class="btn btn-danger btn-sm aksi-btn"
-               onclick="return confirm('Hapus data?')" 
-               title="Hapus">🗑️</a>
         </td>
     </tr>
     <?php endwhile; ?>

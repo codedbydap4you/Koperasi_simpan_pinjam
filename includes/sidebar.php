@@ -110,33 +110,37 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
             </a>
             <div class="collapse <?= $openPinjaman ? 'show' : '' ?>" id="menuPinjaman">
                 <ul class="nav flex-column ms-3 border-start ps-2">
+                   
+                    <?php if ($role == 'admin'): ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/persetujuan_pengajuan_adm.php">
-                            📝 Pengajuan Pinjaman
-                        </a>
-                    </li>
-                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan_pinjaman.php">
-                            ✅ Pengajuan
+                            📝 Persetujuan Pengajuan
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/persetujuan.php">
-                            ✅ Persetujuan
+                            ✅ Data Disetujui
                         </a>
                     </li>
+                    <?php elseif ($role == 'petugas'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan.php">
+                            📝 Pengajuan
+                        </a>
+                    </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pencairan.php">
                             💵 Pencairan
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/angsuran/pembayaran.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/angsuran.php">
                             🧾 Pembayaran Angsuran
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/angsuran/denda.php">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/denda.php">
                             ⚠️ Denda Keterlambatan
                         </a>
                     </li>

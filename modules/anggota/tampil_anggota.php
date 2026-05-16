@@ -35,6 +35,9 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
         <td><?= $row['ket'] ?></td>
 
         <td class="text-center">
+            <a href="detail_anggota.php?id=<?= $row['id_anggota'] ?>" 
+               class="bi bi-eye-fill btn btn-info btn-sm text-black" title="Detail">
+            </a>
             <a href="edit_anggota.php?id=<?= $row['id_anggota'] ?>" 
                class="bi bi-pencil-square btn btn-warning btn-sm" title="Edit">
             </a>

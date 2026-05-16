@@ -17,8 +17,9 @@ $jenis   = mysqli_query($koneksi, "SELECT * FROM jenis_simpanan WHERE status='ak
 
 // update
 if(isset($_POST['update'])){
+    $anggota_id_int = intval(preg_replace('/[^0-9]/', '', $_POST['id_anggota']));
     mysqli_query($koneksi, "UPDATE simpanan SET
-        id_anggota='$_POST[id_anggota]',
+        anggota_id='$anggota_id_int',
         id_jenis_simpanan='$_POST[id_jenis]',
         jumlah='$_POST[jumlah]',
         keterangan='$_POST[keterangan]'
@@ -48,10 +49,10 @@ if(isset($_POST['update'])){
                 <label>Anggota</label>
                 <select name="id_anggota" class="form-control form-control-sm" required>
                     <?php while($a = mysqli_fetch_assoc($anggota)): ?>
-                                    <option value="<?= $a['id'] ?>" 
-                    <?= $a['id']==$data['anggota_id']?'selected':'' ?>>
-                    <?= $a['nama'] ?>
-                </option>
+                        <option value="<?= $a['id_anggota'] ?>" 
+                            <?= $a['id_anggota'] == 'A' . str_pad($data['anggota_id'], 3, '0', STR_PAD_LEFT) ? 'selected' : '' ?>>
+                            <?= $a['nama'] ?>
+                        </option>
                     <?php endwhile; ?>
                 </select>
             </div>

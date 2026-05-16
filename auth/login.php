@@ -8,7 +8,7 @@ if (isset($_POST['login'])) {
     $password = md5($_POST['password']);
 
     // ambil dari tabel user
-    $query = mysqli_query($koneksi, "SELECT * FROM data_user WHERE username='$username'");
+    $query = mysqli_query($koneksi, "SELECT * FROM users WHERE username='$username'");
     $data  = mysqli_fetch_assoc($query);
 
     if ($data) {
@@ -18,7 +18,8 @@ if (isset($_POST['login'])) {
 
             $_SESSION['login'] = true;
             $_SESSION['role'] = $data['role'];
-            $_SESSION['id_ref'] = $data['id_ref'];
+            $_SESSION['username'] = $data['username'];
+            $_SESSION['id_user'] = $data['id_user'];
 
             // redirect sesuai role
             if ($data['role'] == 'admin') {

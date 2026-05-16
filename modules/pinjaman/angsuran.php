@@ -1,0 +1,207 @@
+<?php
+session_start();
+if (!isset($_SESSION['login'])) {
+    header("Location: ../../auth/login.php");
+    exit;
+}
+
+include '../../config/koneksi.php';
+
+// Proses Pembayaran
+if(isset($_POST['bayar_angsuran'])){
+    $id_angsuran = intval($_POST['id_angsuran']);
+    $id_pinjaman = intval($_POST['id_pinjaman']);
+    $denda = floatval($_POST['denda']);
+    $total_angsuran = floatval($_POST['total_angsuran']);
+    
+    $tgl_bayar = date('Y-m-d H:i:s');
+    
+    $nominal_dibayar = $total_angsuran + $denda;
+    
+    // Update angsuran
+    $qUpdate = "UPDATE angsuran SET 
+                status_bayar = 'lunas', 
+                tanggal_bayar = '$tgl_bayar', 
+                denda = '$denda',
+                nominal_dibayar = '$nominal_dibayar'
+                WHERE id_angsuran = '$id_angsuran'";
+    mysqli_query($koneksi, $qUpdate);
+
+    // Jika ada denda, insert ke riwayat denda
+    if($denda > 0){
+        $id_petugas = isset($_SESSION['username']) ? $_SESSION['username'] : 'Sistem';
+        mysqli_query($koneksi, "INSERT INTO denda_pembayaran (id_angsuran, tanggal_bayar, total_denda, dibayar_oleh) 
+            VALUES ('$id_angsuran', '$tgl_bayar', '$denda', '$id_petugas')");
+    }
+    
+    // Kurangi sisa pinjaman berdasarkan nilai cicilan
+    mysqli_query($koneksi, "UPDATE pinjaman SET sisa_pinjaman = sisa_pinjaman - $total_angsuran WHERE id = '$id_pinjaman'");
+    
+    // Cek apakah lunas semua
+    $cekLunas = mysqli_query($koneksi, "SELECT sisa_pinjaman FROM pinjaman WHERE id = '$id_pinjaman'");
+    $dLunas = mysqli_fetch_assoc($cekLunas);
+    if($dLunas['sisa_pinjaman'] <= 0){
+        mysqli_query($koneksi, "UPDATE pinjaman SET status = 'lunas' WHERE id = '$id_pinjaman'");
+    }
+    
+    echo "<script>alert('Pembayaran berhasil dicatat!'); window.location='angsuran.php?id_pinjaman=$id_pinjaman';</script>";
+    exit;
+}
+
+// Cek denda harian saat page dimuat (Otomatis mengubah status yang terlewat jatuh tempo menjadi 'terlambat')
+$hari_ini = date('Y-m-d');
+mysqli_query($koneksi, "UPDATE angsuran SET 
+    status_bayar = 'terlambat',
+    hari_telat = DATEDIFF('$hari_ini', jatuh_tempo)
+    WHERE jatuh_tempo < '$hari_ini' AND status_bayar != 'lunas'
+");
+
+include '../../includes/header.php';
+include '../../includes/sidebar.php';
+
+$id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) : 0;
+?>
+
+<div class="container-fluid">
+    <h4 class="mb-4">Pembayaran Angsuran Pinjaman</h4>
+
+    <div class="row">
+        <!-- BAGIAN KIRI: DAFTAR PINJAMAN AKTIF -->
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h6 class="m-0 font-weight-bold">Daftar Pinjaman Berjalan</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped text-sm m-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kode / Anggota</th>
+                                    <th>Sisa / Total</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $qList = mysqli_query($koneksi, "
+                                    SELECT p.*, a.nama as nama_anggota 
+                                    FROM pinjaman p 
+                                    LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                                    WHERE p.status = 'dicairkan' OR p.status = 'lunas'
+                                    ORDER BY p.status ASC, p.id DESC
+                                ");
+                                while($row = mysqli_fetch_assoc($qList)):
+                                    $is_active = ($id_pinjaman_aktif == $row['id']) ? 'table-primary' : '';
+                                ?>
+                                <tr class="<?= $is_active ?>">
+                                    <td>
+                                        <strong><?= htmlspecialchars($row['kode_pinjaman']) ?></strong><br>
+                                        <small><?= htmlspecialchars($row['nama_anggota'] ? $row['nama_anggota'] : 'ID '.$row['id_anggota']) ?></small><br>
+                                        <?php if($row['status'] == 'lunas'): ?>
+                                            <span class="badge text-bg-success">Lunas</span>
+                                        <?php else: ?>
+                                            <span class="badge text-bg-info">Berjalan (<?= $row['tenor'] ?> Bln)</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">Total: Rp <?= number_format($row['total_pinjaman'],0,',','.') ?></small><br>
+                                        <strong>Sisa: Rp <?= number_format($row['sisa_pinjaman'],0,',','.') ?></strong>
+                                    </td>
+                                    <td class="align-middle">
+                                        <a href="?id_pinjaman=<?= $row['id'] ?>" class="btn btn-sm btn-outline-primary">Pilih</a>
+                                    </td>
+                                </tr>
+                                <?php endwhile; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN KANAN: DETAIL ANGSURAN -->
+        <div class="col-md-7">
+            <?php if($id_pinjaman_aktif > 0): 
+                $qDetail = mysqli_query($koneksi, "SELECT p.*, a.nama as nama_anggota FROM pinjaman p LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0')) WHERE p.id = '$id_pinjaman_aktif'");
+                $dPinjam = mysqli_fetch_assoc($qDetail);
+            ?>
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold">Detail Angsuran: <?= htmlspecialchars($dPinjam['kode_pinjaman']) ?> (<?= htmlspecialchars($dPinjam['nama_anggota']) ?>)</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-sm m-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ke-</th>
+                                    <th>Jatuh Tempo</th>
+                                    <th>Angsuran</th>
+                                    <th>Denda</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $qAngs = mysqli_query($koneksi, "SELECT * FROM angsuran WHERE id_pinjaman = '$id_pinjaman_aktif' ORDER BY angsuran_ke ASC");
+                                while($angs = mysqli_fetch_assoc($qAngs)):
+                                    // Hitung denda otomatis 1% per hari jika terlambat
+                                    $denda_hitung = 0;
+                                    if($angs['status_bayar'] == 'terlambat') {
+                                        $denda_hitung = $angs['total_angsuran'] * 0.01 * $angs['hari_telat'];
+                                    } elseif ($angs['status_bayar'] == 'lunas') {
+                                        $denda_hitung = $angs['denda']; // ambil dari history DB
+                                    }
+                                ?>
+                                <tr>
+                                    <td><?= $angs['angsuran_ke'] ?></td>
+                                    <td><?= date('d M Y', strtotime($angs['jatuh_tempo'])) ?></td>
+                                    <td>
+                                        <small class="text-muted">P: Rp<?= number_format($angs['pokok'],0,',','.') ?>, B: Rp<?= number_format($angs['bunga'],0,',','.') ?></small><br>
+                                        <strong>Rp <?= number_format($angs['total_angsuran'], 0, ',', '.') ?></strong>
+                                    </td>
+                                    <td class="<?= $denda_hitung > 0 ? 'text-danger' : '' ?>">
+                                        Rp <?= number_format($denda_hitung, 0, ',', '.') ?>
+                                    </td>
+                                    <td>
+                                        <?php if($angs['status_bayar'] == 'lunas'): ?>
+                                            <span class="badge text-bg-success">Lunas</span><br>
+                                            <small><?= date('d/m/y', strtotime($angs['tanggal_bayar'])) ?></small>
+                                        <?php elseif($angs['status_bayar'] == 'terlambat'): ?>
+                                            <span class="badge text-bg-danger">Terlambat</span>
+                                        <?php else: ?>
+                                            <span class="badge text-bg-warning">Belum Bayar</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php if($angs['status_bayar'] != 'lunas'): ?>
+                                        <form method="post" action="">
+                                            <input type="hidden" name="id_angsuran" value="<?= $angs['id_angsuran'] ?>">
+                                            <input type="hidden" name="id_pinjaman" value="<?= $id_pinjaman_aktif ?>">
+                                            <input type="hidden" name="total_angsuran" value="<?= $angs['total_angsuran'] ?>">
+                                            <input type="hidden" name="denda" value="<?= $denda_hitung ?>">
+                                            <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
+                                                <i class="fa fa-money-check"></i> Bayar
+                                            </button>
+                                        </form>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                                <?php endwhile; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <?php else: ?>
+            <div class="alert alert-info border-0 shadow-sm">
+                Silakan pilih pinjaman di daftar sebelah kiri untuk melihat detail angsuran.
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php include '../../includes/footer.php'; ?>
