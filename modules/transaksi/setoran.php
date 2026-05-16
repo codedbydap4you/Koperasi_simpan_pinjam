@@ -111,6 +111,7 @@ if(isset($_POST['simpan'])){
                 <label>Anggota</label>
 
                 <select name="anggota_id" 
+                        id="anggota_id"
                         class="form-control form-control-sm" 
                         required>
 
@@ -118,7 +119,7 @@ if(isset($_POST['simpan'])){
 
                     <?php while($d = mysqli_fetch_array($anggota)){ ?>
 
-                        <option value="<?= $d['id'] ?>">
+                        <option value="<?= intval(preg_replace('/[^0-9]/', '', $d['id_anggota'])) ?>">
                             <?= $d['id_anggota'] ?> - <?= $d['nama'] ?>
                         </option>
 
@@ -166,10 +167,11 @@ if(isset($_POST['simpan'])){
                        class="form-control form-control-sm" 
                        required>
 
-                <!-- INFO MIN MAX -->
+                <!-- INFO MIN MAX & SALDO -->
                 <small class="text-muted" id="infoSetoran">
                     Pilih jenis simpanan terlebih dahulu
-                </small>
+                </small><br>
+                <small id="infoSaldo" class="text-muted"></small>
             </div>
 
             <div class="mb-2">
@@ -220,7 +222,37 @@ document.getElementById('id_jenis').addEventListener('change', function(){
 
         info.innerHTML = teks;
     }
+
+    cekSaldo();
 });
+
+document.getElementById('anggota_id').addEventListener('change', cekSaldo);
+
+function cekSaldo(){
+    let elmAnggota = document.getElementById('anggota_id');
+    let elmJenis   = document.getElementById('id_jenis');
+    let anggota    = elmAnggota.value;
+    let jenis      = elmJenis.value;
+    let infoEl     = document.getElementById('infoSaldo');
+
+    if(anggota != '' && jenis != ''){
+        let txtAnggota = elmAnggota.options[elmAnggota.selectedIndex].text.split('-').pop().trim();
+        let txtJenis   = elmJenis.options[elmJenis.selectedIndex].text.trim();
+
+        infoEl.innerHTML = 'Memuat saldo...';
+
+        fetch('penarikan.php?cek_saldo=1&anggota_id=' + anggota + '&id_jenis=' + jenis)
+        .then(r => r.text())
+        .then(data => {
+            let saldo = parseFloat(data) || 0;
+            infoEl.innerHTML =
+                'Saldo tersedia milik <strong>' + txtAnggota + '</strong> (' + txtJenis + ') : ' +
+                '<br><span class="badge text-bg-info mt-1" style="font-size:13px;">Rp ' + saldo.toLocaleString('id-ID') + '</span>';
+        });
+    } else {
+        infoEl.innerHTML = '';
+    }
+}
 </script>
 
 <?php include '../../includes/footer.php'; ?>

@@ -8,7 +8,9 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
 
 <h4 class="mb-3">Data Anggota</h4>
 
+<?php if ($role == 'admin'): ?>
 <a href="tambah_anggota.php" class="btn btn-primary mb-3">+ Tambah Anggota</a>
+<?php endif; ?>
 
 <table class="table table-bordered table-striped">
     <tr>
@@ -38,6 +40,8 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
             <a href="detail_anggota.php?id=<?= $row['id_anggota'] ?>" 
                class="bi bi-eye-fill btn btn-info btn-sm text-black" title="Detail">
             </a>
+
+            <?php if ($role == 'admin'): ?>
             <a href="edit_anggota.php?id=<?= $row['id_anggota'] ?>" 
                class="bi bi-pencil-square btn btn-warning btn-sm" title="Edit">
             </a>
@@ -45,6 +49,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
                class="bi bi-trash btn btn-danger btn-sm"
                onclick="return confirm('Hapus data?')" title="Hapus">
             </a>
+            <?php endif; ?>
         </td>
     </tr>
     <?php endwhile; ?>

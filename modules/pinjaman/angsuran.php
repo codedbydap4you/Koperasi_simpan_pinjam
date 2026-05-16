@@ -88,7 +88,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                     SELECT p.*, a.nama as nama_anggota 
                                     FROM pinjaman p 
                                     LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
-                                    WHERE p.status = 'dicairkan' OR p.status = 'lunas'
+                                    WHERE p.status = 'dicairkan'
                                     ORDER BY p.status ASC, p.id DESC
                                 ");
                                 while($row = mysqli_fetch_assoc($qList)):
@@ -109,7 +109,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                         <strong>Sisa: Rp <?= number_format($row['sisa_pinjaman'],0,',','.') ?></strong>
                                     </td>
                                     <td class="align-middle">
-                                        <a href="?id_pinjaman=<?= $row['id'] ?>" class="btn btn-sm btn-outline-primary">Pilih</a>
+                                        <a href="?id_pinjaman=<?= $row['id'] ?>" class="btn btn-sm btn-warning bi bi-pencil-square text-black"></a>
                                     </td>
                                 </tr>
                                 <?php endwhile; ?>
@@ -182,8 +182,8 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                             <input type="hidden" name="id_pinjaman" value="<?= $id_pinjaman_aktif ?>">
                                             <input type="hidden" name="total_angsuran" value="<?= $angs['total_angsuran'] ?>">
                                             <input type="hidden" name="denda" value="<?= $denda_hitung ?>">
-                                            <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
-                                                <i class="fa fa-money-check"></i> Bayar
+                                            <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
+                                                
                                             </button>
                                         </form>
                                         <?php endif; ?>

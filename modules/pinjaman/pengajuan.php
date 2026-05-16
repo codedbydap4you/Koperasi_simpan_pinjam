@@ -31,21 +31,32 @@ if (isset($_POST['simpan'])) {
     // Mengambil numeric id_petugas dari session id_user (misal USR002 -> 2)
     $id_petugas = isset($_SESSION['id_user']) ? intval(preg_replace('/[^0-9]/', '', $_SESSION['id_user'])) : 0; 
 
-    // Ambil bunga dari jenis pinjaman
-    $q_jenis = mysqli_query($koneksi, "SELECT bunga FROM jenis_pinjaman WHERE id='$id_jenis_pinjaman'");
+    // Ambil bunga dan limit dari jenis pinjaman
+    $q_jenis = mysqli_query($koneksi, "SELECT bunga, max_pinjaman, tenor_max FROM jenis_pinjaman WHERE id='$id_jenis_pinjaman'");
     $d_jenis = mysqli_fetch_assoc($q_jenis);
     $bunga = $d_jenis['bunga'];
+    $max_pinjaman = $d_jenis['max_pinjaman'];
+    $tenor_max = $d_jenis['tenor_max'];
 
-    $status = 'menunggu'; // Sesuai enum di DB ('menunggu' = diajukan)
-
-    $query = "INSERT INTO pinjaman (kode_pinjaman, id_anggota, id_jenis_pinjaman, id_petugas, jumlah, tenor, bunga, tanggal_pengajuan, status) 
-              VALUES ('$kode_pinjaman', '$id_anggota', '$id_jenis_pinjaman', '$id_petugas', '$jumlah', '$tenor', '$bunga', '$tgl_pengajuan', '$status')";
-              
-    if (mysqli_query($koneksi, $query)) {
-        echo "<script>alert('Berhasil mengajukan pinjaman!'); window.location='pengajuan.php';</script>";
-        exit;
+    // Validasi input
+    if ($jumlah <= 0 || $tenor <= 0) {
+        $error = "Gagal: Nominal dan tenor harus lebih dari 0.";
+    } elseif ($jumlah > $max_pinjaman) {
+        $error = "Gagal: Nominal pinjaman melebihi batas maksimal (Rp " . number_format($max_pinjaman, 0, ',', '.') . ") untuk jenis ini.";
+    } elseif ($tenor > $tenor_max) {
+        $error = "Gagal: Tenor melebihi batas maksimal (" . $tenor_max . " bulan) untuk jenis ini.";
     } else {
-        $error = "Gagal menyimpan data: " . mysqli_error($koneksi);
+        $status = 'menunggu'; // Sesuai enum di DB ('menunggu' = diajukan)
+
+        $query = "INSERT INTO pinjaman (kode_pinjaman, id_anggota, id_jenis_pinjaman, id_petugas, jumlah, tenor, bunga, tanggal_pengajuan, status) 
+                  VALUES ('$kode_pinjaman', '$id_anggota', '$id_jenis_pinjaman', '$id_petugas', '$jumlah', '$tenor', '$bunga', '$tgl_pengajuan', '$status')";
+                  
+        if (mysqli_query($koneksi, $query)) {
+            echo "<script>alert('Berhasil mengajukan pinjaman!'); window.location='pengajuan.php';</script>";
+            exit;
+        } else {
+            $error = "Gagal menyimpan data: " . mysqli_error($koneksi);
+        }
     }
 }
 
@@ -99,12 +110,12 @@ include '../../includes/sidebar.php';
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Jenis Pinjaman</label>
-                        <select name="id_jenis_pinjaman" class="form-select" required>
+                        <select name="id_jenis_pinjaman" id="id_jenis_pinjaman" class="form-select" required>
                             <option value="">-- Pilih Jenis Pinjaman --</option>
                             <?php 
                             $q_jp = mysqli_query($koneksi, "SELECT * FROM jenis_pinjaman WHERE status='aktif'");
                             while($jp = mysqli_fetch_assoc($q_jp)){
-                                echo "<option value='{$jp['id']}'>{$jp['nama_jenis']} (Max: Rp ".number_format($jp['max_pinjaman'],0,',','.').", Tenor: {$jp['tenor_max']}bln)</option>";
+                                echo "<option value='{$jp['id']}' data-max-pinjaman='{$jp['max_pinjaman']}' data-max-tenor='{$jp['tenor_max']}'>{$jp['nama_jenis']} (Max: Rp ".number_format($jp['max_pinjaman'],0,',','.').", Tenor: {$jp['tenor_max']}bln)</option>";
                             }
                             ?>
                         </select>
@@ -114,11 +125,11 @@ include '../../includes/sidebar.php';
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label class="form-label">Nominal Pinjaman</label>
-                        <input type="number" name="nominal" class="form-control" required min="1">
+                        <input type="number" name="nominal" id="input_nominal" class="form-control" required min="1">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Tenor (Bulan)</label>
-                        <input type="number" name="tenor" class="form-control" required min="1">
+                        <input type="number" name="tenor" id="input_tenor" class="form-control" required min="1">
                     </div>
                 </div>
 
@@ -206,6 +217,29 @@ document.getElementById("searchInput").addEventListener("keyup", function() {
         let text = row.innerText.toLowerCase();
         row.style.display = text.includes(filter) ? "" : "none";
     });
+});
+
+document.getElementById('id_jenis_pinjaman').addEventListener('change', function() {
+    let selectedOption = this.options[this.selectedIndex];
+    let nominalInput = document.getElementById('input_nominal');
+    let tenorInput = document.getElementById('input_tenor');
+    
+    if(selectedOption.value) {
+        let maxPinjaman = selectedOption.getAttribute('data-max-pinjaman');
+        let maxTenor = selectedOption.getAttribute('data-max-tenor');
+        
+        nominalInput.max = maxPinjaman;
+        tenorInput.max = maxTenor;
+        
+        let formattedMax = new Intl.NumberFormat('id-ID').format(maxPinjaman);
+        nominalInput.placeholder = "Maksimal: Rp " + formattedMax;
+        tenorInput.placeholder = "Maksimal: " + maxTenor + " Bulan";
+    } else {
+        nominalInput.removeAttribute('max');
+        tenorInput.removeAttribute('max');
+        nominalInput.placeholder = "";
+        tenorInput.placeholder = "";
+    }
 });
 </script>
 

@@ -89,15 +89,15 @@ include '../../includes/sidebar.php';
                             <td><span class="badge text-bg-warning">Diajukan</span></td>
                             <td>
                                 <div class="d-flex gap-1">
-                                    <a href="?aksi=setuju&kode=<?= $row['kode_pinjaman'] ?>" class="btn btn-sm btn-success" onclick="return confirm('Apakah Anda yakin ingin menyetujui pinjaman ini?')">Setujui</a>
-                                    <a href="?aksi=tolak&kode=<?= $row['kode_pinjaman'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Apakah Anda yakin ingin menolak pinjaman ini?')">Tolak</a>
+                                    <a href="?aksi=setuju&kode=<?= $row['kode_pinjaman'] ?>" class="bi bi-check2-square text-white btn btn-sm btn-success" onclick="return confirm('Apakah Anda yakin ingin menyetujui pinjaman ini?')"></a>
+                                    <a href="?aksi=tolak&kode=<?= $row['kode_pinjaman'] ?>" class="bi bi-x-square text-white btn btn-sm btn-danger" onclick="return confirm('Apakah Anda yakin ingin menolak pinjaman ini?')"></a>
                                 </div>
                             </td>
                         </tr>
                         <?php endwhile; ?>
                     </tbody>
                 </table>
-            </div>
+            </div>  
         </div>
     </div>
 </div>

@@ -85,7 +85,10 @@ include '../../includes/sidebar.php';
                             <th>Tgl Pengajuan</th>
                             <th>Tgl ACC</th>
                             <th>Status</th>
+                            <?php if ($role == 'admin'): ?>
                             <th>Aksi</th>
+                            <?php endif; ?>
+
                         </tr>
                     </thead>
                     <tbody>
@@ -95,7 +98,7 @@ include '../../includes/sidebar.php';
                             FROM pinjaman p 
                             LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
-                            WHERE p.status IN ('disetujui', 'dicairkan')
+                            WHERE p.status = 'disetujui'
                             ORDER BY p.id DESC
                         ");
                         
@@ -116,13 +119,15 @@ include '../../includes/sidebar.php';
                                     <span class="badge text-bg-warning">Disetujui</span>
                                 <?php endif; ?>
                             </td>
+                            <?php if ($role == 'admin'): ?>
                             <td>
                                 <?php if($row['status'] == 'disetujui'): ?>
-                                    <a href="?aksi=cair&id=<?= $row['id'] ?>" class="btn btn-sm btn-primary text-nowrap" onclick="return confirm('Apakah Anda yakin ingin mencairkan dana ini? Hal ini akan memproses pencairan dan otomatis men-generate tabel angsuran.')">
-                                        <i class="fa fa-money-bill"></i> Cairkan Dana
+                                    <a href="?aksi=cair&id=<?= $row['id'] ?>" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" 
+                                    onclick="return confirm('Apakah Anda yakin ingin mencairkan dana ini? Hal ini akan memproses pencairan dan otomatis men-generate tabel angsuran.')">
                                     </a>
                                 <?php endif; ?>
                             </td>
+                            <?php endif; ?>
                         </tr>
                         <?php endwhile; ?>
                     </tbody>

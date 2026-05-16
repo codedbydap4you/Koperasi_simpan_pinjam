@@ -169,8 +169,8 @@ include '../../includes/sidebar.php';
                             SELECT p.*, a.nama as nama_anggota
                             FROM pinjaman p
                             LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
-                            WHERE p.status IN ('dicairkan', 'lunas')
-                            ORDER BY p.status ASC, p.id DESC
+                            WHERE p.status = 'dicairkan'
+                            ORDER BY p.id DESC
                         ");
 
                         while($row = mysqli_fetch_assoc($qPinjaman)):
@@ -190,7 +190,7 @@ include '../../includes/sidebar.php';
                             else {
                                 // Cek apakah ada yang terlambat
                                 if($total_denda > 0) $badge = '<span class="badge text-bg-danger">Terlambat</span>';
-                                else $badge = '<span class="badge text-bg-primary">Dicairkan</span>';
+                                else $badge = '<span class="badge text-bg-primary">Berjalan</span>';
                             }
                         ?>
                         <tr>
@@ -203,8 +203,8 @@ include '../../includes/sidebar.php';
                             <td><?= $badge ?></td>
                             <td>
                                 <?php if($row['status'] == 'dicairkan'): ?>
-                                    <button type="button" class="btn btn-sm btn-success text-nowrap" data-bs-toggle="modal" data-bs-target="#modalPelunasan<?= $id_pinjaman ?>">
-                                        <i class="fa fa-check-circle"></i> Pelunasan
+                                    <button title="Pelunasan" type="button" class="btn btn-sm btn-success bi bi-cash text-white" data-bs-toggle="modal" data-bs-target="#modalPelunasan<?= $id_pinjaman ?>">
+                                        
                                     </button>
 
                                     <!-- MODAL PELUNASAN -->
@@ -260,7 +260,7 @@ include '../../includes/sidebar.php';
                                     </div>
                                     <!-- END MODAL -->
                                 <?php else: ?>
-                                    <button class="btn btn-sm btn-secondary" disabled>Lunas</button>
+                                    <button class="btn btn-sm btn-success bi bi-cash text-white" title="Sudah Lunas" disabled></button>
                                 <?php endif; ?>
                             </td>
                         </tr>

@@ -1,10 +1,8 @@
 <?php
 include '../../config/koneksi.php';
-include '../../includes/header.php';
-include '../../includes/sidebar.php';
 
 // ===============================
-// AJAX CEK SALDO
+// AJAX CEK SALDO (harus sebelum include header/sidebar agar response bersih)
 // ===============================
 if(isset($_GET['cek_saldo'])){
 
@@ -30,6 +28,9 @@ if(isset($_GET['cek_saldo'])){
     echo $data['total_saldo'] ?? 0;
     exit;
 }
+
+include '../../includes/header.php';
+include '../../includes/sidebar.php';
 
 // ambil data
 $anggota = mysqli_query($koneksi, "SELECT * FROM anggota");
@@ -159,7 +160,7 @@ if(isset($_POST['simpan'])){
 
                     <?php while($a = mysqli_fetch_assoc($anggota)): ?>
 
-                        <option value="<?= $a['id'] ?>">
+                        <option value="<?= intval(preg_replace('/[^0-9]/', '', $a['id_anggota'])) ?>">
                             <?= $a['id_anggota'] ?> - <?= $a['nama'] ?>
                         </option>
 
@@ -238,22 +239,33 @@ if(isset($_POST['simpan'])){
 
 function cekSaldo(){
 
-    let anggota = document.getElementById('anggota_id').value;
-    let jenis   = document.getElementById('id_jenis').value;
+    let elmAnggota = document.getElementById('anggota_id');
+    let elmJenis   = document.getElementById('id_jenis');
+    let anggota    = elmAnggota.value;
+    let jenis      = elmJenis.value;
+    let infoEl     = document.getElementById('infoSaldo');
 
     if(anggota != '' && jenis != ''){
 
-        fetch('?cek_saldo=1&anggota_id=' + anggota + '&id_jenis=' + jenis)
+        let txtAnggota = elmAnggota.options[elmAnggota.selectedIndex].text.split('-').pop().trim();
+        let txtJenis   = elmJenis.options[elmJenis.selectedIndex].text.trim();
+
+        infoEl.innerHTML = 'Memuat saldo...';
+
+        fetch('penarikan.php?cek_saldo=1&anggota_id=' + anggota + '&id_jenis=' + jenis)
         .then(response => response.text())
         .then(data => {
 
-            let saldo = parseInt(data);
+            let saldo = parseFloat(data) || 0;
 
-            document.getElementById('infoSaldo').innerHTML =
-                'Saldo tersedia : Rp ' + saldo.toLocaleString('id-ID');
+            infoEl.innerHTML =
+                'Saldo tersedia milik <strong>' + txtAnggota + '</strong> (' + txtJenis + ') : ' +
+                '<br><span class="badge text-bg-success mt-1" style="font-size:13px;">Rp ' + saldo.toLocaleString('id-ID') + '</span>';
 
         });
 
+    } else {
+        infoEl.innerHTML = 'Pilih anggota dan jenis simpanan';
     }
 }
 

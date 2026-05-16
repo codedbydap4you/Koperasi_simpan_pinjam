@@ -46,11 +46,13 @@ include '../../includes/sidebar.php';
                             LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
                             LEFT JOIN petugas_koperasi pt ON pt.id_petugas = CONCAT('P', LPAD(p.id_petugas, 3, '0'))
-                            WHERE p.status != 'menunggu'
+                            WHERE p.status IN ('disetujui')
                             ORDER BY p.id DESC
                         ");
                         
                         while($row = mysqli_fetch_assoc($q_persetujuan)):
+                            $status_badge = 'text-bg-secondary';
+                            $status_text = ucfirst($row['status'] ?? 'Unknown');
                             if ($row['status'] == 'disetujui' || $row['status'] == 'dicairkan') {
                                 $status_badge = 'text-bg-success';
                                 $status_text = ucfirst($row['status']);
