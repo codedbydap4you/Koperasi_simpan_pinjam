@@ -179,6 +179,11 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
                             📑 Lap. Angsuran
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/laporan/laporan_transaksi.php">
+                            📑 Lap. Transaksi
+                        </a>
+                    </li>
                 </ul>
             </div>
         </li>
