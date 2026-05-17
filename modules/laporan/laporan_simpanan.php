@@ -44,6 +44,13 @@ include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
 
+<style>
+     .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
+
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Simpanan Anggota</h4>
@@ -85,8 +92,8 @@ include '../../includes/sidebar.php';
                     </select>
                 </div>
                 <div class="col-auto">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
-                    <a href="laporan_simpanan.php" class="btn btn-secondary"><i class="fas fa-sync"></i> Reset</a>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel-fill"></i> Filter</button>
+                    <a href="laporan_transaksi.php" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-clockwise"></i> Reset</a>
                 </div>
                
             </form>
@@ -97,7 +104,7 @@ include '../../includes/sidebar.php';
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-striped table-hover text-sm">
+                <table class="table table-sm table-bordered table-striped table-hover">
                     <thead class="table-light">
                         <tr>
                             <th>ID Anggota</th>

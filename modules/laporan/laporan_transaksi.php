@@ -75,6 +75,13 @@ include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
 
+<style>
+     .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
+
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Transaksi Simpanan</h4>
@@ -129,7 +136,7 @@ include '../../includes/sidebar.php';
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover text-sm m-0">
+                <table class="table table-sm table-striped table-hover text-sm m-0">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Transaksi</th>
@@ -138,9 +145,8 @@ include '../../includes/sidebar.php';
                             <th>Jenis Simpanan</th>
                             <th>Jenis Transaksi</th>
                             <th>Jumlah</th>
-                            <th>Saldo Sebelum</th>
-                            <th>Saldo Setelah</th>
-                            <th>Petugas</th>
+                            <th>Saldo Awal</th>
+                            <th>Saldo Akhir</th>
                             <th>Keterangan</th>
                         </tr>
                     </thead>
@@ -159,7 +165,6 @@ include '../../includes/sidebar.php';
                                     <td class="fw-bold">Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
                                     <td>Rp <?= number_format($row['calc_saldo_sebelum'], 0, ',', '.') ?></td>
                                     <td class="text-primary fw-bold">Rp <?= number_format($row['calc_saldo_setelah'], 0, ',', '.') ?></td>
-                                    <td class="text-center text-muted">-</td> <!-- Sesuai Plan krn tidak ada petugas_id -->
                                     <td><small><?= htmlspecialchars($row['keterangan']) ?></small></td>
                                 </tr>
                             <?php endforeach; ?>

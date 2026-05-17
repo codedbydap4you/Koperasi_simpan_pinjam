@@ -109,6 +109,13 @@ include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
 
+<style>
+     .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
+
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Angsuran Pinjaman</h4>
@@ -258,17 +265,17 @@ include '../../includes/sidebar.php';
                             <span class="fw-bold"><?= htmlspecialchars($group['nama_jenis']) ?></span>
                         </div>
                         <div class="col-md-3 text-end">
-                            <span class="text-muted text-xs d-block">Total Tagihan (Sesuai Filter)</span>
+                            <span class="text-muted text-xs d-block">Total Tagihan</span>
                             <span class="fw-bold text-primary fs-5">Rp <?= number_format($group['total_angsuran_pinjaman'], 0, ',', '.') ?></span>
                         </div>
                     </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover text-sm m-0">
+                        <table class="table table-sm table-striped table-hover m-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th width="8%">Angsuran Ke</th>
+                                    <th>Angsuran Ke</th>
                                     <th>Jatuh Tempo</th>
                                     <th>Pokok</th>
                                     <th>Bunga</th>

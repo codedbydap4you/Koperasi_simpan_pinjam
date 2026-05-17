@@ -169,11 +169,15 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
                             📑 Lap. Simpanan
                         </a>
                     </li>
+
+                    <?php if ($role == 'admin'): ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/laporan/laporan_pinjaman.php">
                             📑 Lap. Pinjaman
                         </a>
                     </li>
+                    <?php endif; ?>
+                    
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/laporan/laporan_angsuran.php">
                             📑 Lap. Angsuran
