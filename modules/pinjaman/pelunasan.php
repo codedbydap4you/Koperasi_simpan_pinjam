@@ -173,7 +173,7 @@ include '../../includes/sidebar.php';
                         $qPinjaman = mysqli_query($koneksi, "
                             SELECT p.*, a.nama as nama_anggota
                             FROM pinjaman p
-                            LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                            LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             WHERE p.status = 'dicairkan'
                             ORDER BY p.id DESC
                         ");

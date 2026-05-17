@@ -7,7 +7,7 @@ include '../../includes/sidebar.php';
 $data = mysqli_query($koneksi, "
     SELECT s.*, a.nama, j.nama_jenis 
     FROM simpanan s
-    JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(s.anggota_id, 3, '0'))
+    JOIN anggota a ON a.id_anggota = s.anggota_id
     JOIN jenis_simpanan j ON s.id_jenis_simpanan = j.id
     ORDER BY s.id DESC
 ");

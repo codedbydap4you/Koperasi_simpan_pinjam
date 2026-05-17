@@ -48,7 +48,7 @@ $q_laporan = "
         jp.nama_jenis 
     FROM angsuran angs
     JOIN pinjaman p ON angs.id_pinjaman = p.id
-    LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+    LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
     LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id
     $where
     ORDER BY p.id DESC, angs.angsuran_ke ASC

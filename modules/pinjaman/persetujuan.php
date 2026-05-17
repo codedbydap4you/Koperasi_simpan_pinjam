@@ -36,7 +36,6 @@ include '../../includes/sidebar.php';
                             <th>Bunga</th>
                             <th>Tenor</th>
                             <th>Diajukan Oleh</th>
-                            <th>ACC Oleh</th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -46,9 +45,9 @@ include '../../includes/sidebar.php';
                         $q_persetujuan = mysqli_query($koneksi, "
                             SELECT p.*, a.nama as nama_anggota, jp.nama_jenis, pt.nama as nama_petugas
                             FROM pinjaman p 
-                            LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                            LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
-                            LEFT JOIN petugas_koperasi pt ON pt.id_petugas = CONCAT('P', LPAD(p.id_petugas, 3, '0'))
+                            LEFT JOIN petugas_koperasi pt ON pt.id_petugas = p.id_petugas
                             WHERE p.status IN ('disetujui')
                             ORDER BY p.id DESC
                         ");
@@ -74,8 +73,7 @@ include '../../includes/sidebar.php';
                             <td>Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
                             <td><?= htmlspecialchars($row['bunga']) ?> </td>
                             <td><?= htmlspecialchars($row['tenor']) ?> Bln</td>
-                            <td><?= htmlspecialchars($row['nama_petugas'] ? $row['nama_petugas'] : 'ID '.$row['id_petugas']) ?></td>
-                            <td><?= htmlspecialchars($row['acc_oleh'] ? 'Admin '.$row['acc_oleh'] : '-') ?></td>
+                            <td><?= htmlspecialchars($row['diajukan_oleh'] ? $row['diajukan_oleh'] : ($row['nama_petugas'] ? $row['nama_petugas'] : ($row['id_petugas'] ? 'ID '.$row['id_petugas'] : '-'))) ?></td>
                             <td><span class="badge <?= $status_badge ?>"><?= $status_text ?></span></td>
                         </tr>
                         <?php endwhile; ?>

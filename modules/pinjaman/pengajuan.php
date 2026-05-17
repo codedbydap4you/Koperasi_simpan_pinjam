@@ -28,8 +28,11 @@ if (isset($_POST['simpan'])) {
 
     $tgl_pengajuan = date('Y-m-d');
     
-    // Mengambil numeric id_petugas dari session id_user (misal USR002 -> 2)
-    $id_petugas = isset($_SESSION['id_user']) ? intval(preg_replace('/[^0-9]/', '', $_SESSION['id_user'])) : 0; 
+    // Mengambil id_petugas dari tabel users (misal P002)
+    $id_usr = $_SESSION['id_user'] ?? '';
+    $q_usr_ptg = mysqli_query($koneksi, "SELECT id_petugas FROM users WHERE id_user='$id_usr'");
+    $d_usr_ptg = mysqli_fetch_assoc($q_usr_ptg);
+    $id_petugas = $d_usr_ptg['id_petugas'] ?? '';
 
     // Ambil bunga dan limit dari jenis pinjaman
     $q_jenis = mysqli_query($koneksi, "SELECT bunga, max_pinjaman, tenor_max FROM jenis_pinjaman WHERE id='$id_jenis_pinjaman'");
@@ -68,6 +71,17 @@ $kode_urut = (int) $data_kode['kode_max'];
 $kode_urut++;
 $kode_otomatis = "PJM-" . $tgl_sekarang . "-" . sprintf("%04s", $kode_urut);
 
+// Ambil Nama Petugas
+$nama_petugas_pengaju = $_SESSION['username'] ?? 'Sistem';
+if (isset($_SESSION['id_user'])) {
+    $id_usr = $_SESSION['id_user'];
+    $q_ptg = mysqli_query($koneksi, "SELECT p.nama FROM users u JOIN petugas_koperasi p ON u.id_petugas = p.id_petugas WHERE u.id_user='$id_usr'");
+    if ($q_ptg && mysqli_num_rows($q_ptg) > 0) {
+        $d_ptg = mysqli_fetch_assoc($q_ptg);
+        $nama_petugas_pengaju = $d_ptg['nama'];
+    }
+}
+
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
@@ -101,9 +115,7 @@ include '../../includes/sidebar.php';
                             <?php 
                             $q_anggota = mysqli_query($koneksi, "SELECT * FROM anggota WHERE status='aktif'");
                             while($a = mysqli_fetch_assoc($q_anggota)){
-                                // Konversi id A001 menjadi 1 untuk disimpan di tabel pinjaman
-                                $val_id = intval(preg_replace('/[^0-9]/', '', $a['id_anggota']));
-                                echo "<option value='{$val_id}'>{$a['id_anggota']} - {$a['nama']}</option>";
+                                echo "<option value='{$a['id_anggota']}'>{$a['id_anggota']} - {$a['nama']}</option>";
                             }
                             ?>
                         </select>
@@ -136,7 +148,7 @@ include '../../includes/sidebar.php';
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <label class="form-label">Petugas Pengaju</label>
-                        <input type="text" class="form-control" value="<?= $_SESSION['username'] ?? 'Sistem' ?>" readonly>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($nama_petugas_pengaju) ?>" readonly>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Keterangan</label>
@@ -174,7 +186,7 @@ include '../../includes/sidebar.php';
                         $q_riwayat = mysqli_query($koneksi, "
                             SELECT p.*, a.nama as nama_anggota, jp.nama_jenis 
                             FROM pinjaman p 
-                            LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                            LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
                             ORDER BY p.id DESC
                         ");

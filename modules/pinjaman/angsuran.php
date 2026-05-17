@@ -92,7 +92,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                 $qList = mysqli_query($koneksi, "
                                     SELECT p.*, a.nama as nama_anggota 
                                     FROM pinjaman p 
-                                    LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                                    LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                                     WHERE p.status = 'dicairkan'
                                     ORDER BY p.status ASC, p.id DESC
                                 ");
@@ -128,7 +128,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
         <!-- BAGIAN KANAN: DETAIL ANGSURAN -->
         <div class="col-md-7">
             <?php if($id_pinjaman_aktif > 0): 
-                $qDetail = mysqli_query($koneksi, "SELECT p.*, a.nama as nama_anggota FROM pinjaman p LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0')) WHERE p.id = '$id_pinjaman_aktif'");
+                $qDetail = mysqli_query($koneksi, "SELECT p.*, a.nama as nama_anggota FROM pinjaman p LEFT JOIN anggota a ON a.id_anggota = p.id_anggota WHERE p.id = '$id_pinjaman_aktif'");
                 $dPinjam = mysqli_fetch_assoc($qDetail);
             ?>
             <div class="card shadow-sm">

@@ -100,7 +100,7 @@ include '../../includes/sidebar.php';
                         $q = mysqli_query($koneksi, "
                             SELECT p.*, a.nama as nama_anggota, jp.nama_jenis 
                             FROM pinjaman p 
-                            LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                            LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
                             WHERE p.status = 'disetujui'
                             ORDER BY p.id DESC

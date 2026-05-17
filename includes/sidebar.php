@@ -235,7 +235,7 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
         </li>
 
         <li class="nav-item">
-            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/pinjaman_saya.php">
                 🗄️ Pinjaman Saya
             </a>
         </li>

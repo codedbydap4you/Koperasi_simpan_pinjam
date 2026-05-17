@@ -162,7 +162,7 @@ include '../../includes/sidebar.php';
                             SELECT angs.*, p.kode_pinjaman, a.nama as nama_anggota
                             FROM angsuran angs
                             JOIN pinjaman p ON angs.id_pinjaman = p.id
-                            LEFT JOIN anggota a ON a.id_anggota = CONCAT('A', LPAD(p.id_anggota, 3, '0'))
+                            LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             WHERE angs.status_bayar = 'terlambat'
                             ORDER BY angs.jatuh_tempo ASC
                         ");
