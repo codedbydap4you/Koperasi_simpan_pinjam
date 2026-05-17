@@ -229,7 +229,7 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
         </li>
 
         <li class="nav-item">
-            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/simpanan_saya.php">
                 📄 Simpanan Saya
             </a>
         </li>
