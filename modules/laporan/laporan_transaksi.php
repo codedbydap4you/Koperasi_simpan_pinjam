@@ -85,11 +85,13 @@ include '../../includes/sidebar.php';
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Transaksi Simpanan</h4>
+        <?php if ($role == 'admin'): ?>
         <div>
             <a href="cetak_transaksi.php?tgl_awal=<?= $tgl_awal ?>&tgl_akhir=<?= $tgl_akhir ?>&id_anggota=<?= $filter_anggota ?>&tipe=<?= $filter_tipe ?>" target="_blank" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> Cetak PDF</a>
         </div>
+        <?php endif; ?>
     </div>
-
+      <?php if ($role == 'admin'): ?>
     <!-- FILTER CARD -->
     <div class="card shadow-sm mb-4 border-0">
         <div class="card-body bg-light rounded">
@@ -131,12 +133,13 @@ include '../../includes/sidebar.php';
             </form>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- DATA TABLE -->
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm table-striped table-hover text-sm m-0">
+                <table class="table table-sm table-striped table-hover border-primary text-sm m-0">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Transaksi</th>
@@ -164,7 +167,7 @@ include '../../includes/sidebar.php';
                                     <td><span class="badge <?= $badge ?>"><i class="bi <?= $icon ?>"></i> <?= ucfirst($row['tipe']) ?></span></td>
                                     <td class="fw-bold">Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
                                     <td>Rp <?= number_format($row['calc_saldo_sebelum'], 0, ',', '.') ?></td>
-                                    <td class="text-primary fw-bold">Rp <?= number_format($row['calc_saldo_setelah'], 0, ',', '.') ?></td>
+                                    <td class="text-success fw-bold">Rp <?= number_format($row['calc_saldo_setelah'], 0, ',', '.') ?></td>
                                     <td><small><?= htmlspecialchars($row['keterangan']) ?></small></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -178,7 +181,7 @@ include '../../includes/sidebar.php';
             </div>
         </div>
     </div>
-
+    <?php if ($role == 'admin'): ?>
     <!-- SUMMARY FOOTER -->
     <?php if (count($data_tabel) > 0): ?>
         <div class="alert alert-info border-0 shadow-sm mt-4 mb-4 text-center">
@@ -197,6 +200,7 @@ include '../../includes/sidebar.php';
                 </div>
             </div>
         </div>
+    <?php endif; ?>
     <?php endif; ?>
 
 </div>

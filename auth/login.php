@@ -27,7 +27,7 @@ if (isset($_POST['login'])) {
             } elseif ($data['role'] == 'petugas') {
                 header("Location: ../index.php");
             } elseif ($data['role'] == 'anggota') {
-                header("Location: ../index.php");
+                header("Location: ../halaman_anggota/dashboard.php");
             }
 
             exit;

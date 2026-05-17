@@ -54,10 +54,12 @@ include '../../includes/sidebar.php';
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Simpanan Anggota</h4>
+         <?php if ($role == 'admin'): ?>
         <div>
             <a href="cetak_simpanan.php?id_anggota=<?= $filter_anggota ?>&id_jenis_simpanan=<?= $filter_jenis ?>" target="_blank" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> Cetak</a>
             <a href="export_simpanan.php?id_anggota=<?= $filter_anggota ?>&id_jenis_simpanan=<?= $filter_jenis ?>" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel-fill"></i> Excel</a>
         </div>
+        <?php endif; ?>
     </div>
 
     <!-- FILTER CARD -->
@@ -135,12 +137,13 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
-            
+            <?php if ($role == 'admin'): ?>
             <?php if (mysqli_num_rows($result) > 0): ?>
                 <div class="alert alert-info border-0 shadow-sm mt-4 mb-0 text-center">
                     <h5 class="mb-1">Total Simpanan Keseluruhan:</h5>
                     <h3 class="fw-bold mb-0 text-primary">Rp <?= number_format($total_keseluruhan, 0, ',', '.') ?></h3>
                 </div>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>

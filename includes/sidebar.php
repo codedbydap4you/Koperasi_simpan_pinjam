@@ -15,18 +15,18 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
     <div class="p-3 border-bottom">
         <h6 class="text-muted fw-bold mb-0">MENU</h6>
     </div>
-
     <ul class="nav flex-column p-2">
 
-        <!-- Dashboard -->
+        <?php if ($role == 'admin' || $role == 'petugas'): ?>
+        <!-- Dashboard Admin--> 
         <li class="nav-item">
             <a class="nav-link text-dark" href="<?= BASE_URL ?>index.php">
                 🏠 Dashboard
             </a>
         </li>
+        <?php endif; ?>
 
         <?php if ($role == 'admin' || $role == 'petugas'): ?>
-
         <!-- Data Anggota -->
         <li class="nav-item">
             <a class="nav-link text-dark" href="<?= BASE_URL ?>modules/anggota/tampil_anggota.php">
@@ -34,6 +34,7 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
             </a>
         </li>
         <?php endif; ?>
+
         <?php if ($role == 'admin'): ?>
         <!-- Master Data Dropdown -->
         <li class="nav-item">
@@ -177,7 +178,7 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
                         </a>
                     </li>
                     <?php endif; ?>
-                    
+
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/laporan/laporan_angsuran.php">
                             📑 Lap. Angsuran
@@ -217,6 +218,34 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
             </div>
         </li>
 
+        <?php endif; ?>
+
+        <!-- Sidebar Anggota -->
+        <?php if ($role == 'anggota'): ?>
+        <li class="nav-item">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+                🏠 Dashboard
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+                📄 Simpanan Saya
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+                🗄️ Pinjaman Saya
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
+                💰 Profil Saya
+            </a>
+        </li>
+        
         <?php endif; ?>
 
         <!-- Logout -->

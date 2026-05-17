@@ -312,7 +312,9 @@ include '../../includes/sidebar.php';
             <div class="card shadow-sm h-100">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="m-0 font-weight-bold text-primary">Daftar Pinjaman Aktif (Belum Lunas)</h6>
+                    <?php if($_SESSION['role'] == 'petugas'): ?>
                     <a href="../pinjaman/pengajuan.php" class="btn btn-sm btn-outline-primary d-print-none"><i class="fa fa-plus"></i> Pinjaman Baru</a>
+                    <?php endif; ?>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

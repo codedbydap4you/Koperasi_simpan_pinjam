@@ -119,12 +119,15 @@ include '../../includes/sidebar.php';
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Laporan Angsuran Pinjaman</h4>
+
+        <?php if ($role == 'admin'): ?>
         <div>
             <a href="cetak_angsuran.php?tgl_awal=<?= $tgl_awal ?>&tgl_akhir=<?= $tgl_akhir ?>&id_anggota=<?= $filter_anggota ?>&id_jenis_pinjaman=<?= $filter_jenis ?>&status=<?= $filter_status ?>" target="_blank" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> Cetak </a>
             <a href="export_angsuran.php?tgl_awal=<?= $tgl_awal ?>&tgl_akhir=<?= $tgl_akhir ?>&id_anggota=<?= $filter_anggota ?>&id_jenis_pinjaman=<?= $filter_jenis ?>&status=<?= $filter_status ?>" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel-fill"></i> Excel</a>
         </div>
+        <?php endif; ?>
     </div>
-
+<?php if ($role == 'admin'): ?>
     <!-- STATISTIK KARTU -->
     <div class="row mb-4">
         <div class="col-md-3">
@@ -180,7 +183,8 @@ include '../../includes/sidebar.php';
             </div>
         </div>
     </div>
-
+    <?php endif; ?>
+    <?php if ($role == 'admin'): ?>
     <!-- FILTER CARD -->
     <div class="card shadow-sm mb-4">
         <div class="card-body">
@@ -193,6 +197,7 @@ include '../../includes/sidebar.php';
                     <label class="form-label text-xs fw-bold mb-1">Sampai Tanggal</label>
                     <input type="date" class="form-control" name="tgl_akhir" value="<?= $tgl_akhir ?>">
                 </div>
+
                 <div class="col-sm-2">
                     <label class="form-label text-xs fw-bold mb-1">Anggota</label>
                     <select class="form-select" name="id_anggota">
@@ -236,6 +241,7 @@ include '../../includes/sidebar.php';
             </form>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- HEADER DATA ANGSURAN -->
     <?php if($tgl_awal != '' && $tgl_akhir != ''): ?>
@@ -249,7 +255,7 @@ include '../../includes/sidebar.php';
     <!-- DATA TABLE PER KELOMPOK -->
     <?php if (count($data_tabel) > 0): ?>
         <?php foreach ($data_tabel as $id_pinjaman => $group): ?>
-            <div class="card shadow-sm mb-4 border-top border-primary border-3">
+            <div class="card shadow-sm mb-4 border-top border-success border-3">
                 <div class="card-header bg-white">
                     <div class="row align-items-center">
                         <div class="col-md-3">
@@ -272,7 +278,7 @@ include '../../includes/sidebar.php';
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped table-hover m-0">
+                        <table class="table table-sm table-striped  table-hover m-0">
                             <thead class="table-light">
                                 <tr>
                                     <th>Angsuran Ke</th>
@@ -324,11 +330,13 @@ include '../../includes/sidebar.php';
                 </div>
             </div>
         <?php endforeach; ?>
-        
+        <?php if ($role == 'admin'): ?>
         <div class="alert alert-info border-0 shadow-sm mt-4 mb-0 text-center">
             <h5 class="mb-1 text-muted">Total Keseluruhan Nilai Angsuran (Sesuai Filter)</h5>
             <h3 class="fw-bold mb-0 text-primary">Rp <?= number_format($total_keseluruhan, 0, ',', '.') ?></h3>
         </div>
+                <?php endif; ?>
+
 
     <?php else: ?>
         <div class="alert alert-warning text-center shadow-sm">
