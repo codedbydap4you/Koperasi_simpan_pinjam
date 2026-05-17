@@ -65,6 +65,10 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
 <div class="container-fluid">
     <h4 class="mb-4">Pembayaran Angsuran Pinjaman</h4>
 
+      <!-- Search Input -->
+                <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
+                
+
     <div class="row">
         <!-- BAGIAN KIRI: DAFTAR PINJAMAN AKTIF -->
         <div class="col-md-5">
@@ -72,9 +76,10 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                 <div class="card-header bg-white">
                     <h6 class="m-0 font-weight-bold">Daftar Pinjaman Berjalan</h6>
                 </div>
+                
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped text-sm m-0">
+                        <table class="table table-hover table-striped text-sm m-0" id="tabelAngsuran">
                             <thead class="table-light">
                                 <tr>
                                     <th>Kode / Anggota</th>
@@ -203,5 +208,17 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tabelAngsuran tbody tr");
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
 
 <?php include '../../includes/footer.php'; ?>

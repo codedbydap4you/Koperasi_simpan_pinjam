@@ -147,10 +147,13 @@ include '../../includes/sidebar.php';
     <div class="card shadow-sm">
         <div class="card-header bg-white py-3">
             <h6 class="m-0 font-weight-bold text-primary">Daftar Pinjaman Untuk Dilunasi</h6>
+
+                <!-- Search Input -->
+                <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover text-sm">
+                <table class="table table-bordered table-hover text-sm" id="tabelPelunasan">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Pinjaman</th>
@@ -285,5 +288,17 @@ include '../../includes/sidebar.php';
 .text-gray-300 { color: #dddfeb!important; }
 .text-gray-800 { color: #5a5c69!important; }
 </style>
+
+<script>
+    document.getElementById("searchInput").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tabelPelunasan tbody tr");
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
 
 <?php include '../../includes/footer.php'; ?>

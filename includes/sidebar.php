@@ -3,10 +3,10 @@
 $currentUri = $_SERVER['REQUEST_URI'];
 
 $openMaster    = (strpos($currentUri, '/master/')    !== false || strpos($currentUri, '/petugas/') !== false);
-$openTransaksi = (strpos($currentUri, '/simpanan/')  !== false);
+$openTransaksi = (strpos($currentUri, '/transaksi/')  !== false);
 $openPinjaman  = (strpos($currentUri, '/pinjaman/')  !== false || strpos($currentUri, '/angsuran/') !== false);
 $openLaporan   = (strpos($currentUri, '/laporan/')   !== false);
-$openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);
+$openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan dengan nama fodler jika ut dropdown
 ?>
 
 <!-- SIDEBAR -->
