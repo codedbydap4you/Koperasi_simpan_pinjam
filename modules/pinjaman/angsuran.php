@@ -67,7 +67,13 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
 
       <!-- Search Input -->
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
-                
+
+    <style>
+       .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
 
     <div class="row">
         <!-- BAGIAN KIRI: DAFTAR PINJAMAN AKTIF -->
@@ -79,7 +85,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                 
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped text-sm m-0" id="tabelAngsuran">
+                        <table class="table table-sm table-hover table-striped text-sm m-0" id="tabelAngsuran">
                             <thead class="table-light">
                                 <tr>
                                     <th>Kode / Anggota</th>

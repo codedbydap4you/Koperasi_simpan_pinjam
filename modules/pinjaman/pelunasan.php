@@ -143,6 +143,14 @@ include '../../includes/sidebar.php';
         </div>
     </div>
 
+
+       <style>
+       .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
+
     <!-- TABEL PINJAMAN -->
     <div class="card shadow-sm">
         <div class="card-header bg-white py-3">
@@ -153,7 +161,7 @@ include '../../includes/sidebar.php';
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover text-sm" id="tabelPelunasan">
+                <table class="table table-sm table-bordered table-hover text-sm" id="tabelPelunasan">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Pinjaman</th>

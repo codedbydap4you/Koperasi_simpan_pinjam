@@ -38,7 +38,13 @@ if (isset($_GET['aksi']) && isset($_GET['kode'])) {
 
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
-?>            
+?>    
+<style>
+       .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
 
 <div class="container-fluid">
     <h4 class="mb-4">Persetujuan Pengajuan Pinjaman</h4>
@@ -50,7 +56,7 @@ include '../../includes/sidebar.php';
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-striped table-hover text-sm" id="tabelPersetujuanPengajuan">
+                <table class="table table-sm table-bordered table-striped table-hover text-sm" id="tabelPersetujuanPengajuan">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Pinjaman</th>

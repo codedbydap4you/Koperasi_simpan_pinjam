@@ -6,6 +6,13 @@ include '../../includes/sidebar.php';
 $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
 ?>
 
+<style>
+       .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
+
 <h4 class="mb-3">Data Petugas</h4>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -19,7 +26,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
     <input type="text" id="searchInput" class="form-control w-25" placeholder="Cari data...">
 </div>
 
-<table class="table table-bordered table-striped" id="tabelPetugas">
+<table class="table table-sm table-bordered table-striped" id="tabelPetugas">
     <thead>
     <tr>
         <th>ID</th>
