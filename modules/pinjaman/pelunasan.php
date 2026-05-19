@@ -152,14 +152,11 @@ include '../../includes/sidebar.php';
 </style>
 
     <!-- TABEL PINJAMAN -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-white py-3">
             <h6 class="m-0 font-weight-bold text-primary">Daftar Pinjaman Untuk Dilunasi</h6>
 
                 <!-- Search Input -->
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
-        </div>
-        <div class="card-body">
+
             <div class="table-responsive">
                 <table class="table table-sm table-bordered table-hover text-sm" id="tabelPelunasan">
                     <thead class="table-light">
@@ -285,8 +282,6 @@ include '../../includes/sidebar.php';
                 </table>
             </div>
         </div>
-    </div>
-</div>
 
 <style>
 .border-left-primary { border-left: .25rem solid #4e73df!important; }

@@ -162,8 +162,6 @@ include '../../includes/sidebar.php';
     </div>
 
     <h5 class="mb-3">Riwayat Pengajuan</h5>
-    <div class="card shadow-sm">
-        <div class="card-body">
             <div class="table-responsive">
                 <!-- Search Input -->
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
@@ -188,6 +186,7 @@ include '../../includes/sidebar.php';
                             FROM pinjaman p 
                             LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
+                            WHERE p.status IN ('menunggu', 'disetujui')
                             ORDER BY p.id DESC
                         ");
                         
@@ -216,8 +215,6 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
 </div>
 
 <script>

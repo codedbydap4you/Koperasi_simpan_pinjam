@@ -136,10 +136,8 @@ include '../../includes/sidebar.php';
     <?php endif; ?>
 
     <!-- DATA TABLE -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm table-striped table-hover border-primary text-sm m-0">
+                <table class="table table-sm table-striped table-hover table-bordered text-sm m-0">
                     <thead class="table-light">
                         <tr>
                             <th>Kode Transaksi</th>
@@ -179,8 +177,6 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
     <?php if ($role == 'admin'): ?>
     <!-- SUMMARY FOOTER -->
     <?php if (count($data_tabel) > 0): ?>

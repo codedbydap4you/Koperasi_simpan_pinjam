@@ -204,8 +204,6 @@ include '../../includes/sidebar.php';
     </div>
 
     <!-- DATA TABLE -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-sm table-bordered table-striped table-hover text-sm">
                     <thead class="table-light">
@@ -274,9 +272,6 @@ include '../../includes/sidebar.php';
                     </div>
                 </div>
             <?php endif; ?>
-        </div>
-    </div>
-
 </div>
 
 <?php include '../../includes/footer.php'; ?>

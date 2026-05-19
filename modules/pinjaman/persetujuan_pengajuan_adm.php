@@ -53,8 +53,6 @@ include '../../includes/sidebar.php';
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
     
 
-    <div class="card shadow-sm">
-        <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-sm table-bordered table-striped table-hover text-sm" id="tabelPersetujuanPengajuan">
                     <thead class="table-light">
@@ -108,8 +106,6 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>  
-        </div>
-    </div>
 </div>
 
 <script>

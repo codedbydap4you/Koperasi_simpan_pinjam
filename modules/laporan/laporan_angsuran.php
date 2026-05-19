@@ -255,7 +255,7 @@ include '../../includes/sidebar.php';
     <!-- DATA TABLE PER KELOMPOK -->
     <?php if (count($data_tabel) > 0): ?>
         <?php foreach ($data_tabel as $id_pinjaman => $group): ?>
-            <div class="card shadow-sm mb-4 border-top border-success border-3">
+            <div class="card shadow-sm mb-4 ">
                 <div class="card-header bg-white">
                     <div class="row align-items-center">
                         <div class="col-md-3">
@@ -278,7 +278,7 @@ include '../../includes/sidebar.php';
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped  table-hover m-0">
+                        <table class="table table-sm table-striped table-bordered table-hover m-0">
                             <thead class="table-light">
                                 <tr>
                                     <th>Angsuran Ke</th>

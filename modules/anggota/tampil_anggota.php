@@ -3,7 +3,20 @@ include '../../config/koneksi.php';
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 
-$data = mysqli_query($koneksi, "SELECT * FROM anggota");
+// Pagination variables
+$limit = 10;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
+// Count total records
+$result_count = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM anggota");
+$row_count = mysqli_fetch_assoc($result_count);
+$total_records = $row_count['total'];
+$total_pages = ceil($total_records / $limit);
+
+// Fetch paginated data
+$data = mysqli_query($koneksi, "SELECT * FROM anggota LIMIT $limit OFFSET $offset");
 ?>
 
 <style>
@@ -41,7 +54,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
     </tr>
     </thead>
     <tbody>
-    <?php $no=1; while($row = mysqli_fetch_assoc($data)): ?>
+    <?php $no = $offset + 1; while($row = mysqli_fetch_assoc($data)): ?>
     <tr>
         <td><?= $row['id_anggota'] ?></td>
         <td><?= $row['nama'] ?></td>
@@ -71,6 +84,33 @@ $data = mysqli_query($koneksi, "SELECT * FROM anggota");
     <?php endwhile; ?>
     </tbody>
 </table>
+
+<?php if ($total_pages > 1): ?>
+<nav aria-label="Page navigation example" class="mt-3">
+  <ul class="pagination justify-content-end">
+    <!-- Previous Link -->
+    <li class="page-item <?= ($page <= 1) ? 'disabled' : '' ?>">
+      <a class="page-link" href="<?= ($page <= 1) ? '#' : '?page=' . ($page - 1) ?>" aria-label="Previous">
+        <span aria-hidden="true">&laquo;</span>
+      </a>
+    </li>
+    
+    <!-- Page Numbers -->
+    <?php for($i = 1; $i <= $total_pages; $i++): ?>
+    <li class="page-item <?= ($page == $i) ? 'active' : '' ?>">
+        <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+    </li>
+    <?php endfor; ?>
+    
+    <!-- Next Link -->
+    <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+      <a class="page-link" href="<?= ($page >= $total_pages) ? '#' : '?page=' . ($page + 1) ?>" aria-label="Next">
+        <span aria-hidden="true">&raquo;</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+<?php endif; ?>
 
 <script>
 
