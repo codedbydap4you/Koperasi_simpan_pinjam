@@ -7,7 +7,7 @@ include '../../includes/sidebar.php';
 $data = mysqli_query($koneksi, "
     SELECT s.*, a.nama, j.nama_jenis 
     FROM simpanan s
-    JOIN anggota a ON a.id_anggota = s.anggota_id
+    JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
     JOIN jenis_simpanan j ON s.id_jenis_simpanan = j.id
     ORDER BY s.id DESC
 ");
@@ -17,7 +17,6 @@ $data = mysqli_query($koneksi, "
     .table-sm td, .table-sm th {
         font-size: 13px;
         padding: 6px;
-        white-space: nowrap;
     }
     .aksi-btn {
         padding: 4px 6px;

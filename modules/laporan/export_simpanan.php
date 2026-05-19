@@ -26,7 +26,7 @@ $q_laporan = "
         SUM(IF(s.tipe='setoran', s.jumlah, 0)) - SUM(IF(s.tipe='penarikan', s.jumlah, 0)) AS saldo,
         MAX(s.created_at) as terakhir_update
     FROM simpanan s
-    JOIN anggota a ON a.id_anggota = s.anggota_id
+    JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
     JOIN jenis_simpanan js ON s.id_jenis_simpanan = js.id
     $where
     GROUP BY s.anggota_id, s.id_jenis_simpanan

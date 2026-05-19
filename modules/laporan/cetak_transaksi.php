@@ -35,7 +35,7 @@ $q_laporan = "
            AND s2.id_jenis_simpanan = s.id_jenis_simpanan 
            AND s2.id < s.id) AS saldo_sebelum
     FROM simpanan s
-    JOIN anggota a ON a.id_anggota = s.anggota_id
+    JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
     JOIN jenis_simpanan js ON s.id_jenis_simpanan = js.id
     $where
     ORDER BY s.tanggal ASC, s.id ASC
