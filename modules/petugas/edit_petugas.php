@@ -6,6 +6,17 @@ $data = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM petugas_koperas
 
 if (isset($_POST['update'])) {
 
+    $foto_ktp_sql = "";
+    if (isset($_FILES['foto_ktp']) && $_FILES['foto_ktp']['error'] == 0) {
+        $target_dir = "../../uploads/";
+        if (!file_exists($target_dir)) {
+            mkdir($target_dir, 0777, true);
+        }
+        $foto_ktp = time() . '_petugasktp_' . basename($_FILES["foto_ktp"]["name"]);
+        move_uploaded_file($_FILES["foto_ktp"]["tmp_name"], $target_dir . $foto_ktp);
+        $foto_ktp_sql = ", foto_ktp='$foto_ktp'";
+    }
+
     mysqli_query($koneksi, "UPDATE petugas_koperasi SET
         nama='$_POST[nama]',
         alamat='$_POST[alamat]',
@@ -15,6 +26,7 @@ if (isset($_POST['update'])) {
         j_kel='$_POST[j_kel]',
         status='$_POST[status]',
         ket='$_POST[ket]'
+        $foto_ktp_sql
         WHERE id_petugas='$id'
     ");
 
@@ -27,7 +39,7 @@ if (isset($_POST['update'])) {
 
 <h4>Edit Petugas</h4>
 
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
     <div class="mb-2">
         <label>ID</label>
         <input type="text" class="form-control" value="<?= $id ?>" readonly>
@@ -51,6 +63,17 @@ if (isset($_POST['update'])) {
     </select>
 
     <textarea name="ket" class="form-control mb-2" placeholder="Keterangan"><?= $data['ket'] ?></textarea>
+
+    <div class="mb-3">
+        <label>Foto KTP Baru <?= empty($data['foto_ktp']) ? '<span class="text-danger">*</span>' : '' ?></label>
+        <?php if(!empty($data['foto_ktp'])): ?>
+            <div class="mb-2">
+                <img src="../../uploads/<?= $data['foto_ktp'] ?>" alt="Foto KTP" class="img-thumbnail" style="max-height: 100px;">
+            </div>
+        <?php endif; ?>
+        <input type="file" name="foto_ktp" class="form-control" accept="image/*" <?= empty($data['foto_ktp']) ? 'required' : '' ?>>
+        <small class="text-muted"><?= empty($data['foto_ktp']) ? 'Wajib mengunggah foto KTP' : 'Biarkan kosong jika tidak ingin mengubah KTP' ?></small>
+    </div>
 
     <button class="btn btn-success" name="update">Update</button>
 </form>

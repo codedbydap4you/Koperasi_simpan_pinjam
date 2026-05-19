@@ -50,6 +50,10 @@ $data = mysqli_query($koneksi, "SELECT * FROM petugas_koperasi");
 
         <?php if ($role == 'admin'): ?>
         <td class="text-center">
+            <a href="detail_petugas.php?id=<?= $row['id_petugas'] ?>" 
+               class="btn btn-info btn-sm" title="Detail">
+                <i class="bi bi-eye text-white"></i>
+            </a>
             <a href="edit_petugas.php?id=<?= $row['id_petugas'] ?>" 
                class="bi bi-pencil-square btn btn-warning btn-sm" title="Edit">
             </a>
