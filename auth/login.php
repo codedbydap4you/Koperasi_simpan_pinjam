@@ -4,8 +4,9 @@ include '../config/koneksi.php';
 
 if (isset($_POST['login'])) {
 
-    $username = $_POST['username'];
-    $password = md5($_POST['password']);
+    $username = mysqli_real_escape_string($koneksi, $_POST['username']);
+    $plain_password = $_POST['password'];
+    $md5_password = md5($plain_password);
 
     // ambil dari tabel user
     $query = mysqli_query($koneksi, "SELECT * FROM users WHERE username='$username'");
@@ -13,8 +14,8 @@ if (isset($_POST['login'])) {
 
     if ($data) {
 
-        // kalau masih plain text (sementara)
-        if ($password == $data['password']) {
+        // Cek password (support bcrypt, MD5, plain text)
+        if (password_verify($plain_password, $data['password']) || $md5_password === $data['password'] || $plain_password === $data['password']) {
 
             $_SESSION['login'] = true;
             $_SESSION['role'] = $data['role'];

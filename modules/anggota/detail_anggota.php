@@ -171,6 +171,14 @@ include '../../includes/sidebar.php';
                             </tr>
                         </tbody>
                     </table>
+                    
+                    <?php if(!empty($anggota['foto_ktp']) && file_exists('../../uploads/'.$anggota['foto_ktp'])): ?>
+                    <hr>
+                    <div class="mt-3">
+                        <h6 class="font-weight-bold text-secondary mb-2"><i class="fa fa-id-card-o"></i> Dokumen KTP</h6>
+                        <img src="../../uploads/<?= $anggota['foto_ktp'] ?>" alt="Foto KTP" class="img-fluid rounded border shadow-sm" style="max-height: 250px; object-fit: contain;">
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

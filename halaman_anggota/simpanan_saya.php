@@ -80,9 +80,8 @@ while($row = mysqli_fetch_assoc($qRiwayatAsc)) {
     $history[] = $row;
 }
 
-// Balik array agar yang terbaru di atas, dan ambil 10 teratas
+// Balik array agar yang terbaru di atas
 $history_desc = array_reverse($history);
-$history_top10 = array_slice($history_desc, 0, 10);
 ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -109,24 +108,24 @@ $history_top10 = array_slice($history_desc, 0, 10);
     </div>
 
     <!-- 2. CARD RINGKASAN TOTAL SIMPANAN -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-gradient-primary text-white overflow-hidden position-relative">
+    <div class="card border-0 shadow-sm rounded-4 mb-3 bg-gradient-primary text-white overflow-hidden position-relative">
         <!-- Decoration -->
-        <i class="fa fa-wallet position-absolute text-white" style="font-size: 15rem; right: -2rem; top: -2rem; opacity: 0.1; transform: rotate(-15deg);"></i>
+        <i class="fa fa-wallet position-absolute text-white" style="font-size: 7rem; right: -1rem; top: -1rem; opacity: 0.1; transform: rotate(-15deg);"></i>
         
-        <div class="card-body p-4 p-md-5 position-relative z-1">
+        <div class="card-body p-3 position-relative z-1">
             <div class="row align-items-center">
                 <div class="col-md-8">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase letter-spacing-1">Total Simpanan</p>
-                    <h1 class="display-4 fw-bold text-white mb-0">Rp <?= number_format($total_saldo, 0, ',', '.') ?></h1>
+                    <p class="text-white-50 mb-0 small fw-semibold text-uppercase letter-spacing-1" style="font-size: 11px;">Total Simpanan</p>
+                    <h3 class="fs-2 fw-bold text-white mb-0">Rp <?= number_format($total_saldo, 0, ',', '.') ?></h3>
                 </div>
-                <div class="col-md-4 text-md-end mt-4 mt-md-0 border-md-start border-white-50">
-                    <div class="mb-2">
-                        <span class="text-white-50 small d-block">Jumlah Transaksi</span>
-                        <span class="fs-5 fw-semibold"><?= $total_transaksi ?> Transaksi</span>
+                <div class="col-md-4 text-md-end mt-2 mt-md-0 border-md-start border-white-50">
+                    <div class="mb-1">
+                        <span class="text-white-50 d-block" style="font-size: 11px;">Jumlah Transaksi</span>
+                        <span class="fs-6 fw-semibold"><?= $total_transaksi ?> Transaksi</span>
                     </div>
                     <div>
-                        <span class="text-white-50 small d-block">Terakhir Update</span>
-                        <span class="fs-6"><?= $update_terakhir ? formatTanggalIndo($update_terakhir) : '-' ?></span>
+                        <span class="text-white-50 d-block" style="font-size: 11px;">Terakhir Update</span>
+                        <span class="small" style="font-size: 12px;"><?= $update_terakhir ? formatTanggalIndo($update_terakhir) : '-' ?></span>
                     </div>
                 </div>
             </div>
@@ -139,25 +138,25 @@ $history_top10 = array_slice($history_desc, 0, 10);
         <!-- KIRI — SIMPANAN AKTIF -->
         <div class="col-lg-4 mb-4">
             <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
-                    <h5 class="fw-bold text-dark mb-0"><i class="fa fa-piggy-bank text-primary me-2"></i> Simpanan Aktif</h5>
+                <div class="card-header bg-white border-0 pt-2 pb-1 px-3">
+                    <h6 class="fw-bold text-dark mb-0" style="font-size: 15px;"><i class="fa fa-piggy-bank text-primary me-2"></i> Simpanan Aktif</h6>
                 </div>
-                <div class="card-body p-4 pt-2">
+                <div class="card-body p-2 pt-0 px-3">
                     <div class="list-group list-group-flush">
                         <?php while($js = mysqli_fetch_assoc($qJenis)): ?>
-                            <div class="list-group-item px-0 py-3 border-bottom">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="list-group-item px-0 py-2 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-0">
                                     <div>
-                                        <h6 class="fw-bold mb-1"><?= htmlspecialchars($js['nama_jenis']) ?></h6>
-                                        <small class="text-muted"><?= $js['trx_count'] ?> transaksi</small>
+                                        <h6 class="fw-bold mb-0" style="font-size: 13px;"><?= htmlspecialchars($js['nama_jenis']) ?></h6>
+                                        <small class="text-muted" style="font-size: 10px;"><?= $js['trx_count'] ?> trx</small>
                                     </div>
                                     <?php if($js['saldo'] > 0): ?>
-                                        <span class="badge bg-success rounded-pill px-3 py-2">Aktif</span>
+                                        <span class="badge bg-success rounded-pill" style="font-size: 9px; padding: 4px 6px;">Aktif</span>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary rounded-pill px-3 py-2">Tidak Aktif</span>
+                                        <span class="badge bg-secondary rounded-pill" style="font-size: 9px; padding: 4px 6px;">Tidak Aktif</span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="fs-5 fw-bold text-primary">
+                                <div class="fw-bold text-primary mt-1" style="font-size: 14px;">
                                     Rp <?= number_format($js['saldo'] ?? 0, 0, ',', '.') ?>
                                 </div>
                             </div>
@@ -170,13 +169,13 @@ $history_top10 = array_slice($history_desc, 0, 10);
         <!-- KANAN — RIWAYAT TRANSAKSI SIMPANAN -->
         <div class="col-lg-8 mb-4">
             <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
-                    <h5 class="fw-bold text-dark mb-0"><i class="fa fa-history text-secondary me-2"></i> Riwayat Simpanan <span class="fs-6 fw-normal text-muted">(10 Terakhir)</span></h5>
+                <div class="card-header bg-white border-0 pt-3 pb-1 px-3">
+                    <h6 class="fw-bold text-dark mb-0"><i class="fa fa-history text-secondary me-2"></i> Riwayat Simpanan</h6>
                 </div>
-                <div class="card-body p-4 pt-2">
-                    <?php if(count($history_top10) > 0): ?>
+                <div class="card-body p-3 pt-2">
+                    <?php if(count($history_desc) > 0): ?>
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover table-sm align-middle">
+                        <table id="tabelRiwayat" class="table table-striped table-hover table-sm align-middle w-100">
                             <thead class="table-light text-muted">
                                 <tr>
                                     <th>Tanggal & Kode </th>
@@ -187,7 +186,7 @@ $history_top10 = array_slice($history_desc, 0, 10);
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach($history_top10 as $trx): ?>
+                                <?php foreach($history_desc as $trx): ?>
                                 <tr>
                                     <td>
                                         <div class="fw-bold"><?= formatTanggalIndo($trx['tanggal']) ?></div>
@@ -224,5 +223,32 @@ $history_top10 = array_slice($history_desc, 0, 10);
 
     </div>
 </div>
+
+<!-- DataTables CSS & JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    $('#tabelRiwayat').DataTable({
+        "pageLength": 10,
+        "ordering": false,
+        "lengthChange": false,
+        "info": true,
+        "language": {
+            "paginate": {
+                "previous": "<span aria-hidden='true'>&laquo;</span>",
+                "next": "<span aria-hidden='true'>&raquo;</span>"
+            },
+            "search": "Cari:",
+            "info": "Menampilkan _START_ s/d _END_ dari _TOTAL_ transaksi",
+            "infoEmpty": "Tidak ada data",
+            "zeroRecords": "Tidak ditemukan data yang sesuai"
+        }
+    });
+});
+</script>
 
 <?php include '../includes/footer.php'; ?>

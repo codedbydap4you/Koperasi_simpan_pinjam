@@ -241,8 +241,8 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
         </li>
 
         <li class="nav-item">
-            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/dashboard.php">
-                💰 Profil Saya
+            <a class="nav-link text-dark" href="<?= BASE_URL ?>halaman_anggota/profil_saya.php">
+                👤 Profil Saya
             </a>
         </li>
         
