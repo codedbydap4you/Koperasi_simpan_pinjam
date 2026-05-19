@@ -209,13 +209,7 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
                             👤 Profil
                         </a>
                     </li>
-                    <?php if ($role == 'admin'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pengaturan/ubah_password.php">
-                            🔑 Ubah Password
-                        </a>
-                    </li>
-                    <?php endif; ?>
+            
                 </ul>
             </div>
         </li>

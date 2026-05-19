@@ -193,26 +193,28 @@ include '../includes/sidebar.php';
                         <h6 class="font-weight-bold text-secondary mb-3"><i class="fa fa-image me-2"></i> Pengaturan Foto <?= empty($data['foto']) || empty($data['foto_ktp']) ? '<span class="text-danger">*</span>' : '' ?></h6>
                         
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">Ubah Foto Profil <?= empty($data['foto']) ? '<span class="text-danger">*</span>' : '' ?></label>
-                                <?php if(!empty($data['foto']) && file_exists('../uploads/'.$data['foto'])): ?>
-                                    <div class="mb-2">
-                                        <img src="../uploads/<?= $data['foto'] ?>" alt="Foto Profil" class="img-thumbnail rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
-                                    </div>
-                                <?php endif; ?>
-                                <input type="file" name="foto" class="form-control form-control-sm" accept="image/*" <?= empty($data['foto']) ? 'required' : '' ?>>
-                                <small class="text-muted"><?= empty($data['foto']) ? 'Wajib mengunggah foto profil' : 'Biarkan kosong jika tidak mengubah foto' ?></small>
+                            <div class="col-md-6 mb-4 text-center">
+                                <label class="form-label text-muted small fw-bold d-block text-start">Ubah Foto Profil <?= empty($data['foto']) ? '<span class="text-danger">*</span>' : '' ?></label>
+                                <div class="mb-3">
+                                    <?php 
+                                        $foto_src = !empty($data['foto']) ? '../uploads/' . htmlspecialchars($data['foto']) : 'https://via.placeholder.com/150?text=No+Profile';
+                                    ?>
+                                    <img src="<?= $foto_src ?>" id="previewFoto" alt="Preview Foto Profil" class="img-thumbnail rounded-circle shadow-sm" style="width: 120px; height: 120px; object-fit: cover;">
+                                </div>
+                                <input type="file" name="foto" id="inputFoto" class="form-control form-control-sm" accept="image/*" <?= empty($data['foto']) ? 'required' : '' ?> onchange="previewImage(this, 'previewFoto')">
+                                <small class="text-muted d-block text-start mt-1"><?= empty($data['foto']) ? 'Wajib mengunggah foto profil' : 'Biarkan kosong jika tidak mengubah foto' ?></small>
                             </div>
                             
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">Ubah Foto KTP <?= empty($data['foto_ktp']) ? '<span class="text-danger">*</span>' : '' ?></label>
-                                <?php if(!empty($data['foto_ktp']) && file_exists('../uploads/'.$data['foto_ktp'])): ?>
-                                    <div class="mb-2">
-                                        <img src="../uploads/<?= $data['foto_ktp'] ?>" alt="Foto KTP" class="img-thumbnail rounded" style="height: 80px; object-fit: contain;">
-                                    </div>
-                                <?php endif; ?>
-                                <input type="file" name="foto_ktp" class="form-control form-control-sm" accept="image/*" <?= empty($data['foto_ktp']) ? 'required' : '' ?>>
-                                <small class="text-muted"><?= empty($data['foto_ktp']) ? 'Wajib mengunggah foto KTP' : 'Biarkan kosong jika tidak mengubah KTP' ?></small>
+                            <div class="col-md-6 mb-4 text-center">
+                                <label class="form-label text-muted small fw-bold d-block text-start">Ubah Foto KTP <?= empty($data['foto_ktp']) ? '<span class="text-danger">*</span>' : '' ?></label>
+                                <div class="mb-3">
+                                    <?php 
+                                        $ktp_src = !empty($data['foto_ktp']) ? '../uploads/' . htmlspecialchars($data['foto_ktp']) : 'https://via.placeholder.com/300x200?text=No+KTP';
+                                    ?>
+                                    <img src="<?= $ktp_src ?>" id="previewKtp" alt="Preview Foto KTP" class="img-thumbnail rounded shadow-sm" style="width: 100%; max-width: 250px; height: 120px; object-fit: cover;">
+                                </div>
+                                <input type="file" name="foto_ktp" id="inputKtp" class="form-control form-control-sm" accept="image/*" <?= empty($data['foto_ktp']) ? 'required' : '' ?> onchange="previewImage(this, 'previewKtp')">
+                                <small class="text-muted d-block text-start mt-1"><?= empty($data['foto_ktp']) ? 'Wajib mengunggah foto KTP' : 'Biarkan kosong jika tidak mengubah KTP' ?></small>
                             </div>
                         </div>
 
@@ -260,5 +262,17 @@ include '../includes/sidebar.php';
         </div>
     </div>
 </div>
+
+<script>
+    function previewImage(input, previewElementId) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(previewElementId).src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
 
 <?php include '../includes/footer.php'; ?>
