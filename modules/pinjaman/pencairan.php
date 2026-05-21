@@ -7,6 +7,24 @@ if (!isset($_SESSION['login'])) {
 
 include '../../config/koneksi.php';
 
+// Pagination variables
+$limit = 10;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
+// Count total records
+$result_count = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM pinjaman WHERE status = 'disetujui'");
+$row_count = mysqli_fetch_assoc($result_count);
+$total_records = $row_count['total'];
+$total_pages = ceil($total_records / $limit);
+
+function page_url($p) {
+    $get = $_GET;
+    $get['page'] = $p;
+    return '?' . http_build_query($get);
+}
+
 // Aksi Pencairan
 if (isset($_GET['aksi']) && $_GET['aksi'] == 'cair' && isset($_GET['id'])) {
     $id_pinjaman = intval($_GET['id']);
@@ -93,7 +111,6 @@ include '../../includes/sidebar.php';
                             <th>Tenor</th>
                             <th>Tgl Pengajuan</th>
                             <th>Tgl ACC</th>
-                            <th>Status</th>
                             <?php if ($role == 'admin'): ?>
                             <th>Aksi</th>
                             <?php endif; ?>
@@ -109,39 +126,70 @@ include '../../includes/sidebar.php';
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
                             WHERE p.status = 'disetujui'
                             ORDER BY p.id DESC
+                            LIMIT $limit OFFSET $offset
                         ");
                         
-                        while($row = mysqli_fetch_assoc($q)):
-                        ?>
-                        <tr>
-                            <td><strong><?= htmlspecialchars($row['kode_pinjaman']) ?></strong></td>
-                            <td><?= htmlspecialchars($row['nama_anggota'] ? $row['nama_anggota'] : 'ID '.$row['id_anggota']) ?></td>
-                            <td><?= htmlspecialchars($row['nama_jenis']) ?></td>
-                            <td>Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
-                            <td><?= htmlspecialchars($row['tenor']) ?> Bln</td>
-                            <td><?= date('d-m-Y', strtotime($row['tanggal_pengajuan'])) ?></td>
-                            <td><?= $row['tanggal_acc'] ? date('d-m-Y', strtotime($row['tanggal_acc'])) : '-' ?></td>
-                            <td>
-                                <?php if($row['status'] == 'dicairkan'): ?>
-                                    <span class="badge text-bg-success">Sudah Dicairkan</span>
-                                <?php else: ?>
-                                    <span class="badge text-bg-warning">Disetujui</span>
+                        if (mysqli_num_rows($q) > 0):
+                            while($row = mysqli_fetch_assoc($q)):
+                            ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($row['kode_pinjaman']) ?></strong></td>
+                                <td><?= htmlspecialchars($row['nama_anggota'] ? $row['nama_anggota'] : 'ID '.$row['id_anggota']) ?></td>
+                                <td><?= htmlspecialchars($row['nama_jenis']) ?></td>
+                                <td>Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
+                                <td><?= htmlspecialchars($row['tenor']) ?> Bln</td>
+                                <td><?= date('d-m-Y', strtotime($row['tanggal_pengajuan'])) ?></td>
+                                <td><?= $row['tanggal_acc'] ? date('d-m-Y', strtotime($row['tanggal_acc'])) : '-' ?></td>
+                             
+                                <?php if ($role == 'admin'): ?>
+                                <td>
+                                    <?php if($row['status'] == 'disetujui'): ?>
+                                        <a href="?aksi=cair&id=<?= $row['id'] ?>" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" 
+                                        onclick="return confirm('Apakah Anda yakin ingin mencairkan dana ini? Hal ini akan memproses pencairan dan otomatis men-generate tabel angsuran.')">
+                                        </a>
+                                    <?php endif; ?>
+                                </td>
                                 <?php endif; ?>
-                            </td>
-                            <?php if ($role == 'admin'): ?>
-                            <td>
-                                <?php if($row['status'] == 'disetujui'): ?>
-                                    <a href="?aksi=cair&id=<?= $row['id'] ?>" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" 
-                                    onclick="return confirm('Apakah Anda yakin ingin mencairkan dana ini? Hal ini akan memproses pencairan dan otomatis men-generate tabel angsuran.')">
-                                    </a>
-                                <?php endif; ?>
-                            </td>
-                            <?php endif; ?>
-                        </tr>
-                        <?php endwhile; ?>
+                            </tr>
+                            <?php 
+                            endwhile;
+                        else:
+                            ?>
+                            <tr>
+                                <td colspan="<?= ($role == 'admin') ? '8' : '7' ?>" class="text-center text-muted">Belum ada pinjaman yang disetujui dan siap dicairkan</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <nav aria-label="Page navigation example" class="mt-3">
+              <ul class="pagination justify-content-end">
+                <!-- Previous Link -->
+                <li class="page-item <?= ($page <= 1) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page <= 1) ? '#' : page_url($page - 1) ?>" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <!-- Page Numbers -->
+                <?php for($i = 1; $i <= $total_pages; $i++): ?>
+                <li class="page-item <?= ($page == $i) ? 'active' : '' ?>">
+                    <a class="page-link" href="<?= page_url($i) ?>"><?= $i ?></a>
+                </li>
+                <?php endfor; ?>
+                
+                <!-- Next Link -->
+                <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page >= $total_pages) ? '#' : page_url($page + 1) ?>" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <?php endif; ?>
 </div>
 
 <script>

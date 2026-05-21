@@ -6,12 +6,6 @@ if (!isset($_SESSION['login'])) {
     exit;
 }
 
-// Boleh diakses admin HANYA
-if ($_SESSION['role'] != 'admin') {
-    echo "Akses Ditolak! Halaman ini hanya untuk Admin.";
-    exit;
-}
-
 include '../../config/koneksi.php';
 include '../../includes/header.php';
 include '../../includes/sidebar.php';

@@ -24,6 +24,12 @@ if ($filter_status != '') {
     $where .= " AND p.status = '" . mysqli_real_escape_string($koneksi, $filter_status) . "'";
 }
 
+// Pagination variables
+$limit = 10;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
 // MAIN QUERY
 $q_laporan = "
     SELECT 
@@ -75,6 +81,17 @@ if (mysqli_num_rows($result) > 0) {
         
         $data_tabel[] = $row;
     }
+}
+
+$total_records = count($data_tabel);
+$total_pages = ceil($total_records / $limit);
+$paginated_data = array_slice($data_tabel, $offset, $limit);
+
+// Function to build query URL with page parameter
+function page_url($p) {
+    $get = $_GET;
+    $get['page'] = $p;
+    return '?' . http_build_query($get);
 }
 
 include '../../includes/header.php';
@@ -164,9 +181,8 @@ include '../../includes/sidebar.php';
                         <?php
                         $q_anggota = mysqli_query($koneksi, "SELECT * FROM anggota ORDER BY nama ASC");
                         while($a = mysqli_fetch_assoc($q_anggota)){
-                            $val_id = intval(preg_replace('/[^0-9]/', '', $a['id_anggota']));
-                            $selected = ($filter_anggota == $val_id) ? 'selected' : '';
-                            echo "<option value='{$val_id}' {$selected}>{$a['id_anggota']} - {$a['nama']}</option>";
+                            $selected = ($filter_anggota == $a['id_anggota']) ? 'selected' : '';
+                            echo "<option value='{$a['id_anggota']}' {$selected}>{$a['id_anggota']} - {$a['nama']}</option>";
                         }
                         ?>
                     </select>
@@ -222,7 +238,7 @@ include '../../includes/sidebar.php';
                     </thead>
                     <tbody>
                         <?php if (count($data_tabel) > 0): ?>
-                            <?php foreach ($data_tabel as $row): 
+                            <?php foreach ($paginated_data as $row): 
                                 // Badge Status Color
                                 $badge = 'bg-secondary';
                                 $status_text = $row['status'];
@@ -253,6 +269,34 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <nav aria-label="Page navigation example" class="mt-3">
+              <ul class="pagination justify-content-end">
+                <!-- Previous Link -->
+                <li class="page-item <?= ($page <= 1) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page <= 1) ? '#' : page_url($page - 1) ?>" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <!-- Page Numbers -->
+                <?php for($i = 1; $i <= $total_pages; $i++): ?>
+                <li class="page-item <?= ($page == $i) ? 'active' : '' ?>">
+                    <a class="page-link" href="<?= page_url($i) ?>"><?= $i ?></a>
+                </li>
+                <?php endfor; ?>
+                
+                <!-- Next Link -->
+                <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page >= $total_pages) ? '#' : page_url($page + 1) ?>" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <?php endif; ?>
             
             <?php if (count($data_tabel) > 0): ?>
                 <div class="alert alert-info border-0 shadow-sm mt-4 mb-0 text-center">

@@ -37,8 +37,33 @@ $q_laporan = "
     ORDER BY a.nama ASC, js.nama_jenis ASC
 ";
 
+// Pagination variables
+$limit = 10;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
 $result = mysqli_query($koneksi, $q_laporan);
 $total_keseluruhan = 0;
+$data_tabel = [];
+
+if (mysqli_num_rows($result) > 0) {
+    while ($row = mysqli_fetch_assoc($result)) {
+        $total_keseluruhan += $row['saldo'];
+        $data_tabel[] = $row;
+    }
+}
+
+$total_records = count($data_tabel);
+$total_pages = ceil($total_records / $limit);
+$paginated_data = array_slice($data_tabel, $offset, $limit);
+
+// Function to build query URL with page parameter
+function page_url($p) {
+    $get = $_GET;
+    $get['page'] = $p;
+    return '?' . http_build_query($get);
+}
 
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
@@ -115,10 +140,8 @@ include '../../includes/sidebar.php';
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (mysqli_num_rows($result) > 0): ?>
-                            <?php while ($row = mysqli_fetch_assoc($result)): 
-                                $total_keseluruhan += $row['saldo'];
-                            ?>
+                        <?php if (count($data_tabel) > 0): ?>
+                            <?php foreach ($paginated_data as $row): ?>
                                 <tr>
                                     <td><?= htmlspecialchars($row['kode_anggota']) ?></td>
                                     <td><?= htmlspecialchars($row['nama']) ?></td>
@@ -126,7 +149,7 @@ include '../../includes/sidebar.php';
                                     <td>Rp <?= number_format($row['saldo'], 0, ',', '.') ?></td>
                                     <td><?= date('d-m-Y H:i:s', strtotime($row['terakhir_update'])) ?></td>
                                 </tr>
-                            <?php endwhile; ?>
+                            <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
                                 <td colspan="5" class="text-center text-muted">Belum ada data laporan</td>
@@ -135,8 +158,37 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <nav aria-label="Page navigation example" class="mt-3">
+              <ul class="pagination justify-content-end">
+                <!-- Previous Link -->
+                <li class="page-item <?= ($page <= 1) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page <= 1) ? '#' : page_url($page - 1) ?>" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <!-- Page Numbers -->
+                <?php for($i = 1; $i <= $total_pages; $i++): ?>
+                <li class="page-item <?= ($page == $i) ? 'active' : '' ?>">
+                    <a class="page-link" href="<?= page_url($i) ?>"><?= $i ?></a>
+                </li>
+                <?php endfor; ?>
+                
+                <!-- Next Link -->
+                <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page >= $total_pages) ? '#' : page_url($page + 1) ?>" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <?php endif; ?>
+
             <?php if ($role == 'admin'): ?>
-            <?php if (mysqli_num_rows($result) > 0): ?>
+            <?php if (count($data_tabel) > 0): ?>
                 <div class="alert alert-info border-0 shadow-sm mt-4 mb-0 text-center">
                     <h5 class="mb-1">Total Simpanan Keseluruhan:</h5>
                     <h3 class="fw-bold mb-0 text-primary">Rp <?= number_format($total_keseluruhan, 0, ',', '.') ?></h3>

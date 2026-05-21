@@ -205,9 +205,8 @@ include '../../includes/sidebar.php';
                         <?php
                         $q_anggota = mysqli_query($koneksi, "SELECT * FROM anggota ORDER BY nama ASC");
                         while($a = mysqli_fetch_assoc($q_anggota)){
-                            $val_id = intval(preg_replace('/[^0-9]/', '', $a['id_anggota']));
-                            $selected = ($filter_anggota == $val_id) ? 'selected' : '';
-                            echo "<option value='{$val_id}' {$selected}>{$a['nama']}</option>";
+                            $selected = ($filter_anggota == $a['id_anggota']) ? 'selected' : '';
+                            echo "<option value='{$a['id_anggota']}' {$selected}>{$a['nama']}</option>";
                         }
                         ?>
                     </select>

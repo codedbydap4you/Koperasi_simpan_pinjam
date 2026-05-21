@@ -118,23 +118,29 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
                             📝 Persetujuan Pengajuan
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/persetujuan.php">
-                            ✅ Data Disetujui
-                        </a>
-                    </li>
-                    <?php elseif ($role == 'petugas'): ?>
+                    <?php endif; ?>
+                    
+                    <?php if ($role == 'petugas'): ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pengajuan.php">
                             📝 Pengajuan
                         </a>
                     </li>
                     <?php endif; ?>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/persetujuan.php">
+                            ✅ Data Disetujui
+                        </a>
+                    </li>
+                    
+                    <?php if ($role == 'admin'): ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/pencairan.php">
                             💵 Pencairan
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>modules/pinjaman/angsuran.php">
                             🧾 Pembayaran Angsuran

@@ -25,7 +25,41 @@ if ($filter_tipe != '') {
     $where .= " AND s.tipe = '" . mysqli_real_escape_string($koneksi, $filter_tipe) . "'";
 }
 
-// MAIN QUERY
+// Pagination variables
+$limit = 10;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
+// Count total records
+$result_count = mysqli_query($koneksi, "
+    SELECT COUNT(*) AS total 
+    FROM simpanan s
+    JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
+    JOIN jenis_simpanan js ON s.id_jenis_simpanan = js.id
+    $where
+");
+$row_count = mysqli_fetch_assoc($result_count);
+$total_records = $row_count['total'];
+$total_pages = ceil($total_records / $limit);
+
+// Stats query (across all pages matching the filters)
+$q_stats = "
+    SELECT 
+        SUM(IF(s.tipe='setoran', s.jumlah, 0)) AS total_setoran,
+        SUM(IF(s.tipe='penarikan', s.jumlah, 0)) AS total_penarikan
+    FROM simpanan s
+    JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
+    JOIN jenis_simpanan js ON s.id_jenis_simpanan = js.id
+    $where
+";
+$result_stats = mysqli_query($koneksi, $q_stats);
+$row_stats = mysqli_fetch_assoc($result_stats);
+$stat_total_setoran = floatval($row_stats['total_setoran'] ?? 0);
+$stat_total_penarikan = floatval($row_stats['total_penarikan'] ?? 0);
+$stat_selisih = $stat_total_setoran - $stat_total_penarikan;
+
+// MAIN QUERY WITH LIMIT & OFFSET
 $q_laporan = "
     SELECT 
         s.*,
@@ -42,12 +76,10 @@ $q_laporan = "
     JOIN jenis_simpanan js ON s.id_jenis_simpanan = js.id
     $where
     ORDER BY s.tanggal ASC, s.id ASC
+    LIMIT $limit OFFSET $offset
 ";
 
 $result = mysqli_query($koneksi, $q_laporan);
-
-$stat_total_setoran = 0;
-$stat_total_penarikan = 0;
 
 $data_tabel = [];
 if (mysqli_num_rows($result) > 0) {
@@ -57,10 +89,8 @@ if (mysqli_num_rows($result) > 0) {
         
         if ($row['tipe'] == 'setoran') {
             $saldo_setelah = $saldo_sebelum + $jumlah;
-            $stat_total_setoran += $jumlah;
         } else {
             $saldo_setelah = $saldo_sebelum - $jumlah;
-            $stat_total_penarikan += $jumlah;
         }
         
         $row['calc_saldo_sebelum'] = $saldo_sebelum;
@@ -69,7 +99,12 @@ if (mysqli_num_rows($result) > 0) {
     }
 }
 
-$stat_selisih = $stat_total_setoran - $stat_total_penarikan;
+// Function to build query URL with page parameter
+function page_url($p) {
+    $get = $_GET;
+    $get['page'] = $p;
+    return '?' . http_build_query($get);
+}
 
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
@@ -177,6 +212,35 @@ include '../../includes/sidebar.php';
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <nav aria-label="Page navigation example" class="mt-3">
+              <ul class="pagination justify-content-end">
+                <!-- Previous Link -->
+                <li class="page-item <?= ($page <= 1) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page <= 1) ? '#' : page_url($page - 1) ?>" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <!-- Page Numbers -->
+                <?php for($i = 1; $i <= $total_pages; $i++): ?>
+                <li class="page-item <?= ($page == $i) ? 'active' : '' ?>">
+                    <a class="page-link" href="<?= page_url($i) ?>"><?= $i ?></a>
+                </li>
+                <?php endfor; ?>
+                
+                <!-- Next Link -->
+                <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                  <a class="page-link" href="<?= ($page >= $total_pages) ? '#' : page_url($page + 1) ?>" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <?php endif; ?>
+
     <?php if ($role == 'admin'): ?>
     <!-- SUMMARY FOOTER -->
     <?php if (count($data_tabel) > 0): ?>
