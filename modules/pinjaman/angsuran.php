@@ -44,7 +44,10 @@ if(isset($_POST['bayar_angsuran'])){
         mysqli_query($koneksi, "UPDATE pinjaman SET status = 'lunas' WHERE id = '$id_pinjaman'");
     }
     
-    echo "<script>alert('Pembayaran berhasil dicatat!'); window.location='angsuran.php?id_pinjaman=$id_pinjaman';</script>";
+    $page_pjm = isset($_POST['page_pjm']) ? intval($_POST['page_pjm']) : 1;
+    $page_angs = isset($_POST['page_angs']) ? intval($_POST['page_angs']) : 1;
+    
+    echo "<script>alert('Pembayaran berhasil dicatat!'); window.location='angsuran.php?id_pinjaman=$id_pinjaman&page_pjm=$page_pjm&page_angs=$page_angs';</script>";
     exit;
 }
 
@@ -60,6 +63,51 @@ include '../../includes/header.php';
 include '../../includes/sidebar.php';
 
 $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) : 0;
+
+// Pagination variables for Pinjaman (Daftar Pinjaman Berjalan)
+$limit_pjm = 10;
+$page_pjm = isset($_GET['page_pjm']) ? (int)$_GET['page_pjm'] : 1;
+if ($page_pjm < 1) $page_pjm = 1;
+
+// Count total records for Pinjaman
+$result_count_pjm = mysqli_query($koneksi, "
+    SELECT COUNT(*) AS total 
+    FROM pinjaman p 
+    WHERE p.status = 'dicairkan'
+");
+$row_count_pjm = mysqli_fetch_assoc($result_count_pjm);
+$total_records_pjm = $row_count_pjm['total'];
+$total_pages_pjm = ceil($total_records_pjm / $limit_pjm);
+
+if ($page_pjm > $total_pages_pjm && $total_pages_pjm > 0) {
+    $page_pjm = $total_pages_pjm;
+}
+$offset_pjm = ($page_pjm - 1) * $limit_pjm;
+
+// Pagination variables for Angsuran (Detail Angsuran)
+$limit_angs = 10;
+$page_angs = isset($_GET['page_angs']) ? (int)$_GET['page_angs'] : 1;
+if ($page_angs < 1) $page_angs = 1;
+
+if ($id_pinjaman_aktif > 0) {
+    // Count total records for Angsuran
+    $result_count_angs = mysqli_query($koneksi, "
+        SELECT COUNT(*) AS total 
+        FROM angsuran 
+        WHERE id_pinjaman = '$id_pinjaman_aktif'
+    ");
+    $row_count_angs = mysqli_fetch_assoc($result_count_angs);
+    $total_records_angs = $row_count_angs['total'];
+    $total_pages_angs = ceil($total_records_angs / $limit_angs);
+    
+    if ($page_angs > $total_pages_angs && $total_pages_angs > 0) {
+        $page_angs = $total_pages_angs;
+    }
+    $offset_angs = ($page_angs - 1) * $limit_angs;
+} else {
+    $total_pages_angs = 0;
+    $offset_angs = 0;
+}
 ?>
 
 <div class="container-fluid">
@@ -101,6 +149,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                     LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                                     WHERE p.status = 'dicairkan'
                                     ORDER BY p.status ASC, p.id DESC
+                                    LIMIT $limit_pjm OFFSET $offset_pjm
                                 ");
                                 while($row = mysqli_fetch_assoc($qList)):
                                     $is_active = ($id_pinjaman_aktif == $row['id']) ? 'table-primary' : '';
@@ -120,12 +169,39 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                         <strong>Sisa: Rp <?= number_format($row['sisa_pinjaman'],0,',','.') ?></strong>
                                     </td>
                                     <td class="align-middle">
-                                        <a href="?id_pinjaman=<?= $row['id'] ?>" class="btn btn-sm btn-warning bi bi-pencil-square text-black"></a>
+                                        <a href="?id_pinjaman=<?= $row['id'] ?>&page_pjm=<?= $page_pjm ?>" class="btn btn-sm btn-warning bi bi-pencil-square text-black"></a>
                                     </td>
                                 </tr>
                                 <?php endwhile; ?>
                             </tbody>
                         </table>
+                        
+                        <?php if ($total_pages_pjm > 1): ?>
+                        <nav aria-label="Page navigation example" class="mt-3 px-3">
+                          <ul class="pagination pagination-sm justify-content-end">
+                            <!-- Previous Link -->
+                            <li class="page-item <?= ($page_pjm <= 1) ? 'disabled' : '' ?>">
+                              <a class="page-link" href="<?= ($page_pjm <= 1) ? '#' : '?' . ($id_pinjaman_aktif > 0 ? 'id_pinjaman=' . $id_pinjaman_aktif . '&' : '') . 'page_pjm=' . ($page_pjm - 1) ?>" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                              </a>
+                            </li>
+                            
+                            <!-- Page Numbers -->
+                            <?php for($i = 1; $i <= $total_pages_pjm; $i++): ?>
+                            <li class="page-item <?= ($page_pjm == $i) ? 'active' : '' ?>">
+                                <a class="page-link" href="?<?= ($id_pinjaman_aktif > 0 ? 'id_pinjaman=' . $id_pinjaman_aktif . '&' : '') ?>page_pjm=<?= $i ?>"><?= $i ?></a>
+                            </li>
+                            <?php endfor; ?>
+                            
+                            <!-- Next Link -->
+                            <li class="page-item <?= ($page_pjm >= $total_pages_pjm) ? 'disabled' : '' ?>">
+                              <a class="page-link" href="<?= ($page_pjm >= $total_pages_pjm) ? '#' : '?' . ($id_pinjaman_aktif > 0 ? 'id_pinjaman=' . $id_pinjaman_aktif . '&' : '') . 'page_pjm=' . ($page_pjm + 1) ?>" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                              </a>
+                            </li>
+                          </ul>
+                        </nav>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -156,7 +232,7 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                             </thead>
                             <tbody>
                                 <?php
-                                $qAngs = mysqli_query($koneksi, "SELECT * FROM angsuran WHERE id_pinjaman = '$id_pinjaman_aktif' ORDER BY angsuran_ke ASC");
+                                $qAngs = mysqli_query($koneksi, "SELECT * FROM angsuran WHERE id_pinjaman = '$id_pinjaman_aktif' ORDER BY angsuran_ke ASC LIMIT $limit_angs OFFSET $offset_angs");
                                 while($angs = mysqli_fetch_assoc($qAngs)):
                                     // Hitung denda otomatis 1% per hari jika terlambat
                                     $denda_hitung = 0;
@@ -193,6 +269,8 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                             <input type="hidden" name="id_pinjaman" value="<?= $id_pinjaman_aktif ?>">
                                             <input type="hidden" name="total_angsuran" value="<?= $angs['total_angsuran'] ?>">
                                             <input type="hidden" name="denda" value="<?= $denda_hitung ?>">
+                                            <input type="hidden" name="page_pjm" value="<?= $page_pjm ?>">
+                                            <input type="hidden" name="page_angs" value="<?= $page_angs ?>">
                                             <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
                                                 
                                             </button>
@@ -203,6 +281,33 @@ $id_pinjaman_aktif = isset($_GET['id_pinjaman']) ? intval($_GET['id_pinjaman']) 
                                 <?php endwhile; ?>
                             </tbody>
                         </table>
+                        
+                        <?php if ($total_pages_angs > 1): ?>
+                        <nav aria-label="Page navigation example" class="mt-3 px-3">
+                          <ul class="pagination pagination-sm justify-content-end">
+                            <!-- Previous Link -->
+                            <li class="page-item <?= ($page_angs <= 1) ? 'disabled' : '' ?>">
+                              <a class="page-link" href="<?= ($page_angs <= 1) ? '#' : '?id_pinjaman=' . $id_pinjaman_aktif . '&page_pjm=' . $page_pjm . '&page_angs=' . ($page_angs - 1) ?>" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                              </a>
+                            </li>
+                            
+                            <!-- Page Numbers -->
+                            <?php for($i = 1; $i <= $total_pages_angs; $i++): ?>
+                            <li class="page-item <?= ($page_angs == $i) ? 'active' : '' ?>">
+                                <a class="page-link" href="?id_pinjaman=<?= $id_pinjaman_aktif ?>&page_pjm=<?= $page_pjm ?>&page_angs=<?= $i ?>"><?= $i ?></a>
+                            </li>
+                            <?php endfor; ?>
+                            
+                            <!-- Next Link -->
+                            <li class="page-item <?= ($page_angs >= $total_pages_angs) ? 'disabled' : '' ?>">
+                              <a class="page-link" href="<?= ($page_angs >= $total_pages_angs) ? '#' : '?id_pinjaman=' . $id_pinjaman_aktif . '&page_pjm=' . $page_pjm . '&page_angs=' . ($page_angs + 1) ?>" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                              </a>
+                            </li>
+                          </ul>
+                        </nav>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
