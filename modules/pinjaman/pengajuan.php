@@ -21,10 +21,7 @@ if (isset($_POST['simpan'])) {
     $id_jenis_pinjaman = $_POST['id_jenis_pinjaman'];
     $jumlah = $_POST['nominal'];
     $tenor = $_POST['tenor'];
-    
-    // Keterangan tidak ada di tabel pinjaman SQL dump user, kita skip input ke db tapi biarkan di form
-    // Ataukah ditambahkan? SQL: `id`, `kode_pinjaman`, `id_anggota`, `id_jenis_pinjaman`, `id_petugas`, `acc_oleh`, `jumlah`, `tenor`, `bunga`, `tanggal_pengajuan`, `status`, `tanggal_acc`
-    // Jadi tidak ada field `keterangan`. Kita hiraukan insert keterangannya.
+    $keterangan = isset($_POST['keterangan']) ? mysqli_real_escape_string($koneksi, $_POST['keterangan']) : '';
 
     $tgl_pengajuan = date('Y-m-d');
     
@@ -51,8 +48,8 @@ if (isset($_POST['simpan'])) {
     } else {
         $status = 'menunggu'; // Sesuai enum di DB ('menunggu' = diajukan)
 
-        $query = "INSERT INTO pinjaman (kode_pinjaman, id_anggota, id_jenis_pinjaman, id_petugas, jumlah, tenor, bunga, tanggal_pengajuan, status) 
-                  VALUES ('$kode_pinjaman', '$id_anggota', '$id_jenis_pinjaman', '$id_petugas', '$jumlah', '$tenor', '$bunga', '$tgl_pengajuan', '$status')";
+        $query = "INSERT INTO pinjaman (kode_pinjaman, id_anggota, id_jenis_pinjaman, id_petugas, jumlah, tenor, bunga, tanggal_pengajuan, status, keterangan) 
+                  VALUES ('$kode_pinjaman', '$id_anggota', '$id_jenis_pinjaman', '$id_petugas', '$jumlah', '$tenor', '$bunga', '$tgl_pengajuan', '$status', '$keterangan')";
                   
         if (mysqli_query($koneksi, $query)) {
             echo "<script>alert('Berhasil mengajukan pinjaman!'); window.location='pengajuan.php';</script>";
@@ -85,6 +82,12 @@ if (isset($_SESSION['id_user'])) {
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 ?>
+<style>
+       .table-sm td, .table-sm th {
+        font-size: 13px;
+        padding: 6px;
+    }
+</style>
 
 <div class="container-fluid">
     <h4 class="mb-4">Pengajuan Pinjaman</h4>
@@ -166,7 +169,7 @@ include '../../includes/sidebar.php';
                 <!-- Search Input -->
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
                 
-                <table class="table table-bordered table-striped text-sm" id="tabelPengajuan">
+                <table class="table table-sm table-bordered table-striped text-sm" id="tabelPengajuan">
                     <thead>
                         <tr>
                             <th>Kode Pinjaman</th>
@@ -174,7 +177,9 @@ include '../../includes/sidebar.php';
                             <th>Jenis Pinjaman</th>
                             <th>Nominal</th>
                             <th>Tenor</th>
+                            <th>Keterangan</th>
                             <th>Status</th>
+                            <th>Alasan Penolakan</th>
                             <th>Tgl Pengajuan</th>
                         </tr>
                     </thead>
@@ -186,7 +191,7 @@ include '../../includes/sidebar.php';
                             FROM pinjaman p 
                             LEFT JOIN anggota a ON a.id_anggota = p.id_anggota
                             LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id 
-                            WHERE p.status IN ('menunggu', 'disetujui')
+                            WHERE p.status IN ('menunggu', 'disetujui', 'ditolak')
                             ORDER BY p.id DESC
                         ");
                         
@@ -208,7 +213,23 @@ include '../../includes/sidebar.php';
                             <td><?= htmlspecialchars($row['nama_jenis']) ?></td>
                             <td>Rp <?= number_format($row['jumlah'], 0, ',', '.') ?></td>
                             <td><?= htmlspecialchars($row['tenor']) ?> Bulan</td>
+                            <td>
+                                <?php if(!empty($row['keterangan'])): ?>
+                                    <small><?= htmlspecialchars($row['keterangan']) ?></small>
+                                <?php else: ?>
+                                    <span class="text-muted"><small>-</small></span>
+                                <?php endif; ?>
+                            </td>
                             <td><span class="badge <?= $status_badge ?>"><?= $status_text ?></span></td>
+                            <td>
+                                <?php if($row['status'] == 'ditolak' && !empty($row['alasan_penolakan'])): ?>
+                                    <span class="text-danger"><small><?= htmlspecialchars($row['alasan_penolakan']) ?></small></span>
+                                <?php elseif($row['status'] == 'ditolak'): ?>
+                                    <span class="text-muted"><small>-</small></span>
+                                <?php else: ?>
+                                    <span class="text-muted"><small>-</small></span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= date('d-m-Y', strtotime($row['tanggal_pengajuan'])) ?></td>
                         </tr>
                         <?php endwhile; ?>

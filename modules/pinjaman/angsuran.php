@@ -7,12 +7,44 @@ if (!isset($_SESSION['login'])) {
 
 include '../../config/koneksi.php';
 
+// Fungsi untuk validasi pembayaran angsuran urut
+function validateAngsuranUrut($koneksi, $id_angsuran, $id_pinjaman) {
+    // Ambil data angsuran yang akan dibayar
+    $qAngsSekarang = mysqli_query($koneksi, "SELECT angsuran_ke FROM angsuran WHERE id_angsuran = '$id_angsuran'");
+    $dataAngsSekarang = mysqli_fetch_assoc($qAngsSekarang);
+    $angsuran_ke_sekarang = $dataAngsSekarang['angsuran_ke'];
+    
+    // Cek apakah ada angsuran sebelumnya yang belum lunas
+    $qCekSebelumnya = mysqli_query($koneksi, "
+        SELECT COUNT(*) as total_belum_lunas 
+        FROM angsuran 
+        WHERE id_pinjaman = '$id_pinjaman' 
+        AND angsuran_ke < '$angsuran_ke_sekarang' 
+        AND status_bayar != 'lunas'
+    ");
+    $dataCekSebelumnya = mysqli_fetch_assoc($qCekSebelumnya);
+    
+    if($dataCekSebelumnya['total_belum_lunas'] > 0) {
+        return false; // Ada angsuran sebelumnya yang belum lunas
+    }
+    
+    return true; // Boleh membayar
+}
+
 // Proses Pembayaran
 if(isset($_POST['bayar_angsuran'])){
     $id_angsuran = intval($_POST['id_angsuran']);
     $id_pinjaman = intval($_POST['id_pinjaman']);
     $denda = floatval($_POST['denda']);
     $total_angsuran = floatval($_POST['total_angsuran']);
+    
+    // Validasi pembayaran urut
+    if(!validateAngsuranUrut($koneksi, $id_angsuran, $id_pinjaman)) {
+        $page_pjm = isset($_POST['page_pjm']) ? intval($_POST['page_pjm']) : 1;
+        $page_angs = isset($_POST['page_angs']) ? intval($_POST['page_angs']) : 1;
+        echo "<script>alert('Pembayaran WAJIB dilakukan secara urut! Silakan lunasi angsuran sebelumnya terlebih dahulu.'); window.location='angsuran.php?id_pinjaman=$id_pinjaman&page_pjm=$page_pjm&page_angs=$page_angs';</script>";
+        exit;
+    }
     
     $tgl_bayar = date('Y-m-d H:i:s');
     
@@ -263,18 +295,35 @@ if ($id_pinjaman_aktif > 0) {
                                         <?php endif; ?>
                                     </td>
                                     <td>
+                                        <?php 
+                                            // Cek apakah angsuran sebelumnya sudah lunas
+                                            $qCekSebelumnya = mysqli_query($koneksi, "
+                                                SELECT COUNT(*) as total_belum_lunas 
+                                                FROM angsuran 
+                                                WHERE id_pinjaman = '$id_pinjaman_aktif' 
+                                                AND angsuran_ke < '{$angs['angsuran_ke']}' 
+                                                AND status_bayar != 'lunas'
+                                            ");
+                                            $dataCekSebelumnya = mysqli_fetch_assoc($qCekSebelumnya);
+                                            $boleh_bayar = ($dataCekSebelumnya['total_belum_lunas'] == 0 && $angs['status_bayar'] != 'lunas');
+                                        ?>
                                         <?php if($angs['status_bayar'] != 'lunas'): ?>
-                                        <form method="post" action="">
-                                            <input type="hidden" name="id_angsuran" value="<?= $angs['id_angsuran'] ?>">
-                                            <input type="hidden" name="id_pinjaman" value="<?= $id_pinjaman_aktif ?>">
-                                            <input type="hidden" name="total_angsuran" value="<?= $angs['total_angsuran'] ?>">
-                                            <input type="hidden" name="denda" value="<?= $denda_hitung ?>">
-                                            <input type="hidden" name="page_pjm" value="<?= $page_pjm ?>">
-                                            <input type="hidden" name="page_angs" value="<?= $page_angs ?>">
-                                            <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
+                                            <?php if($boleh_bayar): ?>
+                                            <form method="post" action="">
+                                                <input type="hidden" name="id_angsuran" value="<?= $angs['id_angsuran'] ?>">
+                                                <input type="hidden" name="id_pinjaman" value="<?= $id_pinjaman_aktif ?>">
+                                                <input type="hidden" name="total_angsuran" value="<?= $angs['total_angsuran'] ?>">
+                                                <input type="hidden" name="denda" value="<?= $denda_hitung ?>">
+                                                <input type="hidden" name="page_pjm" value="<?= $page_pjm ?>">
+                                                <input type="hidden" name="page_angs" value="<?= $page_angs ?>">
+                                                <button type="submit" name="bayar_angsuran" class="btn btn-sm btn-success bi bi-cash text-white text-nowrap" onclick="return confirm('Proses pembayaran cicilan ke-<?= $angs['angsuran_ke'] ?> senilai Rp <?= number_format($angs['total_angsuran'] + $denda_hitung, 0, ',', '.') ?> ?')">
+                                                </button>
+                                            </form>
+                                            <?php else: ?>
+                                            <button class="btn btn-sm btn-secondary bi bi-cash text-white text-nowrap" disabled title="Angsuran sebelumnya belum lunas">
                                                 
                                             </button>
-                                        </form>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
