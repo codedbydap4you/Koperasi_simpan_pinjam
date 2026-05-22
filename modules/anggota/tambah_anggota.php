@@ -192,7 +192,7 @@ if (isset($_POST['simpan'])) {
                         <div class="mb-3">
                             <label>Foto Profil <span class="text-danger">*</span></label>
                             <input type="file" name="foto" class="form-control" accept="image/*" required>
-                            <small class="text-muted">Format: JPG, PNG, GIF</small>
+                            <small class="text-muted">Format: JPG, PNG</small>
                         </div>
 
                         <div class="mb-4">
