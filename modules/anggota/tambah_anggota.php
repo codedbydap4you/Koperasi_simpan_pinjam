@@ -20,6 +20,13 @@ $default_password = "123456";
 if (isset($_POST['simpan'])) {
     $nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
     $nik = mysqli_real_escape_string($koneksi, $_POST['nik']);
+    
+    // Validasi NIK: harus 16 digit angka
+    if (!preg_match('/^\d{16}$/', $nik)) {
+        echo "<script>alert('NIK harus terdiri dari 16 digit angka!'); history.back();</script>";
+        exit;
+    }
+    
     $tempat_lahir = mysqli_real_escape_string($koneksi, $_POST['tempat_lahir']);
     $tanggal_lahir = mysqli_real_escape_string($koneksi, $_POST['tanggal_lahir']);
     $j_kel = mysqli_real_escape_string($koneksi, $_POST['j_kel']);
@@ -115,7 +122,8 @@ if (isset($_POST['simpan'])) {
                             </div>
                             <div class="col-md-6">
                                 <label>NIK <span class="text-danger">*</span></label>
-                                <input type="text" name="nik" class="form-control" required>
+                                <input type="text" name="nik" class="form-control" id="nikInput" pattern="\d{16}" inputmode="numeric" placeholder="16 digit angka" maxlength="16" required onchange="validateNIK(this)">
+                                <small id="nikError" class="text-danger" style="display:none;">NIK harus tepat 16 digit angka</small>
                             </div>
                         </div>
 
@@ -231,6 +239,52 @@ if (isset($_POST['simpan'])) {
 </div>
 
 <script>
+    function validateNIK(input) {
+        var nik = input.value.trim();
+        var nikError = document.getElementById('nikError');
+        
+        if (nik === '') {
+            nikError.style.display = 'none';
+            return true;
+        }
+        
+        // Check if it's exactly 16 digits
+        if (!nik.match(/^\d{16}$/)) {
+            nikError.style.display = 'block';
+            input.classList.add('is-invalid');
+            return false;
+        } else {
+            nikError.style.display = 'none';
+            input.classList.remove('is-invalid');
+            return true;
+        }
+    }
+    
+    // Validate on input
+    document.getElementById('nikInput').addEventListener('input', function(e) {
+        // Allow only numbers
+        this.value = this.value.replace(/[^0-9]/g, '');
+        
+        // Show error if less than 16 digits
+        if (this.value.length > 0 && this.value.length < 16) {
+            document.getElementById('nikError').textContent = 'NIK harus tepat 16 digit angka (sudah ' + this.value.length + ' digit)';
+            document.getElementById('nikError').style.display = 'block';
+        } else if (this.value.length === 0) {
+            document.getElementById('nikError').style.display = 'none';
+        } else {
+            document.getElementById('nikError').style.display = 'none';
+        }
+    });
+    
+    // Validate form before submit
+    document.querySelector('form').addEventListener('submit', function(e) {
+        if (!validateNIK(document.getElementById('nikInput'))) {
+            e.preventDefault();
+            alert('Silakan masukkan NIK yang valid (16 digit angka)');
+            return false;
+        }
+    });
+    
     document.getElementById('buatAkunCheck').addEventListener('change', function() {
         var akunForm = document.getElementById('akunForm');
         var inputs = akunForm.querySelectorAll('input');

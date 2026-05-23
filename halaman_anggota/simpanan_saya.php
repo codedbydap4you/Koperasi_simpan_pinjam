@@ -45,7 +45,7 @@ $total_saldo = $rTotal['total_saldo'] ?? 0;
 $total_transaksi = $rTotal['total_transaksi'] ?? 0;
 $update_terakhir = $rTotal['update_terakhir'] ?? null;
 
-// 2. SIMPANAN AKTIF (Jenis-jenis simpanan)
+// 2. SIMPANAN AKTIF (Jenis-jenis simpanan - HANYA YANG AKTIF/SALDO > 0)
 $qJenis = mysqli_query($koneksi, "
     SELECT 
         js.nama_jenis,
@@ -56,6 +56,8 @@ $qJenis = mysqli_query($koneksi, "
     FROM jenis_simpanan js
     LEFT JOIN simpanan s ON js.id = s.id_jenis_simpanan AND s.anggota_id = '$id_anggota_int'
     GROUP BY js.id, js.nama_jenis
+    HAVING saldo > 0
+    ORDER BY saldo DESC
 ");
 
 // 3. RIWAYAT TRANSAKSI DENGAN RUNNING BALANCE

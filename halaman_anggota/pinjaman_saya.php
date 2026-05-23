@@ -111,7 +111,7 @@ if (!function_exists('formatTanggalIndo')) {
                                         <td><?= formatRupiah($p['cicilan_perbulan']) ?></td>
                                         <td class="text-danger fw-bold"><?= formatRupiah($p['sisa_pinjaman']) ?></td>
                                         <td>
-                                            <span class="badge text-bg-primary">Dicairkan</span>
+                                            <span class="badge text-bg-primary">Berjalan</span>
                                         </td>
                                        
                                     </tr>
@@ -158,13 +158,41 @@ if (!function_exists('formatTanggalIndo')) {
                                             <?php 
                                                 $status = strtolower($r['status']);
                                                 $badgeClass = 'secondary';
-                                                if($status == 'diajukan') $badgeClass = 'warning';
-                                                elseif($status == 'disetujui') $badgeClass = 'info';
-                                                elseif($status == 'ditolak') $badgeClass = 'danger';
-                                                elseif($status == 'dicairkan') $badgeClass = 'primary';
-                                                elseif($status == 'lunas') $badgeClass = 'success';
+                                                $statusDisplay = ucfirst($status);
+                                                
+                                                // Logika status sesuai folder pinjaman
+                                                if($status == 'menunggu') {
+                                                    $badgeClass = 'secondary';
+                                                    $statusDisplay = 'Menunggu';
+                                                }
+                                                elseif($status == 'diajukan') {
+                                                    $badgeClass = 'warning';
+                                                    $statusDisplay = 'Diajukan';
+                                                }
+                                                elseif($status == 'disetujui') {
+                                                    $badgeClass = 'info';
+                                                    $statusDisplay = 'Disetujui';
+                                                }
+                                                elseif($status == 'ditolak') {
+                                                    $badgeClass = 'danger';
+                                                    $statusDisplay = 'Ditolak';
+                                                }
+                                                elseif($status == 'dicairkan') {
+                                                    // Jika dicairkan tapi sisa > 0, tampilkan "Berjalan"
+                                                    if($r['sisa_pinjaman'] > 0) {
+                                                        $badgeClass = 'primary';
+                                                        $statusDisplay = 'Berjalan';
+                                                    } else {
+                                                        $badgeClass = 'success';
+                                                        $statusDisplay = 'Lunas';
+                                                    }
+                                                }
+                                                elseif($status == 'lunas') {
+                                                    $badgeClass = 'success';
+                                                    $statusDisplay = 'Lunas';
+                                                }
                                             ?>
-                                            <span class="badge text-bg-<?= $badgeClass ?>"><?= ucfirst($status) ?></span>
+                                            <span class="badge text-bg-<?= $badgeClass ?>"><?= $statusDisplay ?></span>
                                         </td>
                                     </tr>
                                     <?php endwhile; ?>

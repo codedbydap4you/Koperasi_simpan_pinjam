@@ -22,7 +22,7 @@ $total_pages = ceil($total_records / $limit);
 
 // ambil data + join dengan limit dan offset
 $data = mysqli_query($koneksi, "
-    SELECT s.*, a.nama, j.nama_jenis 
+    SELECT s.*, a.id_anggota, a.nama, j.nama_jenis 
     FROM simpanan s
     JOIN anggota a ON CAST(SUBSTRING(a.id_anggota, 2) AS UNSIGNED) = s.anggota_id
     JOIN jenis_simpanan j ON s.id_jenis_simpanan = j.id
@@ -42,7 +42,7 @@ $data = mysqli_query($koneksi, "
     }
 </style>
 
-<h4 class="mb-3">Data Simpanan Anggota</h4>
+<h4 class="mb-3">Riwayat Transaksi Anggota</h4>
 
   <!-- Search Input -->
                 <input type="text" id="searchInput" class="form-control mb-3 w-25" placeholder="Cari data...">
@@ -77,6 +77,10 @@ $data = mysqli_query($koneksi, "
         <td><?= substr($row['keterangan'],0,20) ?>...</td>
 
         <td class="text-center">
+
+        <a href="../anggota/detail_anggota.php?id=<?= $row['id_anggota'] ?>"  
+               class="bi bi-eye-fill btn btn-info btn-sm text-black" title="Detail Anggota">
+            </a> <!-- row diambil dari join dengan tabel anggota -->
             <a href="edit_transaksi.php?id=<?= $row['id'] ?>" 
                class="bi bi-pencil-square btn btn-warning btn-sm aksi-btn" title="Edit"></a>
 
