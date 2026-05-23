@@ -34,7 +34,7 @@ if (isset($_POST['cleanup_data'])) {
         $q2 = "DELETE FROM angsuran 
                 WHERE id_pinjaman IN (
                     SELECT id FROM pinjaman 
-                    WHERE id_anggota NOT IN (SELECT id_anggota FROM anggota) 
+                    WHERE CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) NOT IN (SELECT CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) FROM anggota) 
                         OR id_anggota IS NULL
                 )";
         $r2 = mysqli_query($koneksi, $q2);
@@ -44,7 +44,7 @@ if (isset($_POST['cleanup_data'])) {
         $q3 = "DELETE FROM pelunasan 
                 WHERE id_pinjaman IN (
                     SELECT id FROM pinjaman 
-                    WHERE id_anggota NOT IN (SELECT id_anggota FROM anggota) 
+                    WHERE CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) NOT IN (SELECT CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) FROM anggota) 
                         OR id_anggota IS NULL
                 )";
         $r3 = mysqli_query($koneksi, $q3);
@@ -94,7 +94,7 @@ include 'includes/sidebar.php';
 
 // Hitung data orphaned
 $orphaned_pinjaman = mysqli_num_rows(mysqli_query($koneksi, 
-    "SELECT id FROM pinjaman WHERE id_anggota NOT IN (SELECT id_anggota FROM anggota) OR id_anggota IS NULL"
+    "SELECT id FROM pinjaman WHERE CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) NOT IN (SELECT CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) FROM anggota) OR id_anggota IS NULL"
 ));
 
 $orphaned_angsuran = mysqli_num_rows(mysqli_query($koneksi, 
@@ -102,7 +102,7 @@ $orphaned_angsuran = mysqli_num_rows(mysqli_query($koneksi,
 ));
 
 $orphaned_simpanan = mysqli_num_rows(mysqli_query($koneksi, 
-    "SELECT id FROM simpanan WHERE anggota_id NOT IN (SELECT id_anggota FROM anggota) OR anggota_id IS NULL"
+    "SELECT id FROM simpanan WHERE anggota_id NOT IN (SELECT CAST(SUBSTRING(id_anggota, 2) AS UNSIGNED) FROM anggota) OR anggota_id IS NULL"
 ));
 
 $orphaned_denda = mysqli_num_rows(mysqli_query($koneksi, 

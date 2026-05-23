@@ -34,39 +34,59 @@ $anggota = mysqli_fetch_assoc($qAnggota);
 // Cari nilai INT dari id_anggota
 $id_anggota_int = intval(preg_replace('/[^0-9]/', '', $id_anggota));
 
-$qSimpanan = mysqli_query($koneksi, "
+// Total Simpanan
+$qTotalSimpanan = mysqli_query($koneksi, "
     SELECT 
-        SUM(CASE WHEN id_jenis_simpanan = 1 AND tipe = 'setoran' THEN jumlah ELSE 0 END) - 
-        SUM(CASE WHEN id_jenis_simpanan = 1 AND tipe = 'penarikan' THEN jumlah ELSE 0 END) as pokok,
-        
-        SUM(CASE WHEN id_jenis_simpanan = 2 AND tipe = 'setoran' THEN jumlah ELSE 0 END) - 
-        SUM(CASE WHEN id_jenis_simpanan = 2 AND tipe = 'penarikan' THEN jumlah ELSE 0 END) as wajib,
-        
-        SUM(CASE WHEN id_jenis_simpanan = 3 AND tipe = 'setoran' THEN jumlah ELSE 0 END) - 
-        SUM(CASE WHEN id_jenis_simpanan = 3 AND tipe = 'penarikan' THEN jumlah ELSE 0 END) as sukarela
+        SUM(CASE WHEN tipe = 'setoran' THEN jumlah ELSE 0 END) - 
+        SUM(CASE WHEN tipe = 'penarikan' THEN jumlah ELSE 0 END) as total_simpanan
     FROM simpanan WHERE anggota_id = '$id_anggota_int'
 ");
-$simpanan = mysqli_fetch_assoc($qSimpanan);
-$simpanan_pokok = $simpanan['pokok'] ?? 0;
-$simpanan_wajib = $simpanan['wajib'] ?? 0;
-$simpanan_sukarela = $simpanan['sukarela'] ?? 0;
-$total_simpanan = $simpanan_pokok + $simpanan_wajib + $simpanan_sukarela;
+$rTotalSimpanan = mysqli_fetch_assoc($qTotalSimpanan);
+$total_simpanan = $rTotalSimpanan['total_simpanan'] ?? 0;
+
+// Jenis Simpanan Aktif (HANYA YANG SALDO > 0)
+$qJenisSimpanan = mysqli_query($koneksi, "
+    SELECT 
+        js.id,
+        js.nama_jenis,
+        SUM(CASE WHEN s.tipe = 'setoran' THEN s.jumlah ELSE 0 END) - 
+        SUM(CASE WHEN s.tipe = 'penarikan' THEN s.jumlah ELSE 0 END) as saldo,
+        COUNT(s.id) as trx_count,
+        MAX(s.tanggal) as last_trx
+    FROM jenis_simpanan js
+    LEFT JOIN simpanan s ON js.id = s.id_jenis_simpanan AND s.anggota_id = '$id_anggota_int'
+    GROUP BY js.id, js.nama_jenis
+    HAVING saldo > 0
+    ORDER BY saldo DESC
+");
 
 // PINJAMAN SUMMARY
-// a.id_anggota string tapi di pinjaman bisa pake string atau integer (karena sering dikonversi, kita cek pinjaman p.id_anggota itu int apa varchar? Tadi int 1)
+// id_anggota di tabel pinjaman adalah VARCHAR(10) format A001, A002, dst
 $qPinjamanSum = mysqli_query($koneksi, "
     SELECT 
         COUNT(*) as total_kali_pinjam,
         SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
         SUM(CASE WHEN status IN ('dicairkan', 'lunas') THEN total_pinjaman ELSE 0 END) as total_hutang,
         SUM(CASE WHEN status IN ('dicairkan', 'lunas') THEN sisa_pinjaman ELSE 0 END) as total_sisa
-    FROM pinjaman WHERE id_anggota = '$id_anggota_int' AND status NOT IN ('menunggu', 'ditolak')
+    FROM pinjaman WHERE id_anggota = '$id_anggota' AND status NOT IN ('menunggu', 'ditolak')
 ");
 $pinjamanSum = mysqli_fetch_assoc($qPinjamanSum);
 $total_pinjam = $pinjamanSum['total_hutang'] ?? 0;
 $sisa_pinjam = $pinjamanSum['total_sisa'] ?? 0;
 $sudah_dibayar = $total_pinjam - $sisa_pinjam;
 $aktif_pinjam = ($pinjamanSum['total_kali_pinjam'] ?? 0) - ($pinjamanSum['total_lunas'] ?? 0);
+
+// PAGINATION PINJAMAN AKTIF
+$limit_pinjam = 6;
+$page_pinjam = isset($_GET['page_pinjam']) ? (int)$_GET['page_pinjam'] : 1;
+if ($page_pinjam < 1) $page_pinjam = 1;
+$offset_pinjam = ($page_pinjam - 1) * $limit_pinjam;
+
+// Count total pinjaman aktif (dicairkan)
+$qCountPinjam = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM pinjaman WHERE id_anggota = '$id_anggota' AND status = 'dicairkan'");
+$rCountPinjam = mysqli_fetch_assoc($qCountPinjam);
+$total_pinjam_aktif = $rCountPinjam['total'] ?? 0;
+$total_pages_pinjam = ceil($total_pinjam_aktif / $limit_pinjam);
 
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
@@ -186,40 +206,38 @@ include '../../includes/sidebar.php';
 
     <!-- ROW 2: SIMPANAN & TRANSAKSI -->
     <div class="row mb-4">
-        <!-- KIRI: RINGKASAN SIMPANAN -->
+        <!-- KIRI: JENIS SIMPANAN AKTIF -->
         <div class="col-xl-6">
-            <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fa fa-wallet me-2 text-success"></i> Portofolio Simpanan</h6>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <div class="card border-left-primary shadow-sm h-100 py-2">
-                        <div class="card-body">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Simpanan Pokok</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp <?= number_format($simpanan_pokok, 0, ',', '.') ?></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="card border-left-info shadow-sm h-100 py-2">
-                        <div class="card-body">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Simpanan Wajib</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp <?= number_format($simpanan_wajib, 0, ',', '.') ?></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="card border-left-warning shadow-sm h-100 py-2">
-                        <div class="card-body">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Simpanan Sukarela</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Rp <?= number_format($simpanan_sukarela, 0, ',', '.') ?></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="card border-left-success bg-success text-white shadow-sm h-100 py-2">
-                        <div class="card-body">
-                            <div class="text-xs font-weight-bold text-white text-uppercase mb-1">Total Simpanan</div>
-                            <div class="h5 mb-0 font-weight-bold text-white">Rp <?= number_format($total_simpanan, 0, ',', '.') ?></div>
-                        </div>
+            <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fa fa-piggy-bank me-2 text-success"></i> Jenis Simpanan Aktif</h6>
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body p-3">
+                    <div class="list-group list-group-flush">
+                        <?php 
+                        $has_active = false;
+                        while($js = mysqli_fetch_assoc($qJenisSimpanan)): 
+                            $has_active = true;
+                        ?>
+                            <div class="list-group-item px-0 py-2 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <div>
+                                        <h6 class="font-weight-bold mb-0" style="font-size: 13px;"><?= htmlspecialchars($js['nama_jenis']) ?></h6>
+                                        <small class="text-muted" style="font-size: 11px;"><?= $js['trx_count'] ?> transaksi</small>
+                                    </div>
+                                    <span class="badge bg-success text-white" style="font-size: 10px; padding: 3px 5px;">Aktif</span>
+                                </div>
+                                <div class="fw-bold text-primary" style="font-size: 14px;">
+                                    Rp <?= number_format($js['saldo'] ?? 0, 0, ',', '.') ?>
+                                </div>
+                            </div>
+                        <?php 
+                        endwhile;
+                        if(!$has_active):
+                        ?>
+                            <div class="text-center text-muted py-4">
+                                <i class="fa fa-inbox" style="font-size: 2rem; opacity: 0.5;"></i>
+                                <p class="mt-2 mb-0" style="font-size: 13px;">Tidak ada simpanan aktif</p>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -282,8 +300,9 @@ include '../../includes/sidebar.php';
     </div>
 
     <!-- ROW 3: PINJAMAN AKTIF & RINGKASAN PINJAMAN -->
-    <h6 class="font-weight-bold text-gray-800 mt-4 mb-3"><i class="fa fa-hand-holding-usd me-2 text-primary"></i> Data Perkreditan (Pinjaman)</h6>
     <div class="row">
+            <h6 class="font-weight-bold text-gray-800 mt-4 mb-3"><i class="fa fa-hand-holding-usd me-2 text-primary"></i> Data Perkreditan (Pinjaman)</h6>
+
         <!-- KIRI: RINGKASAN PINJAMAN -->
         <div class="col-xl-4 mb-4">
             <div class="card shadow-sm h-100">
@@ -335,7 +354,7 @@ include '../../includes/sidebar.php';
                                     <th>Total Tagihan</th>
                                     <th>Sisa Piutang</th>
                                     <th>Status</th>
-                                    <th class="d-print-none">Aksi</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -344,8 +363,9 @@ include '../../includes/sidebar.php';
                                     SELECT p.*, jp.nama_jenis
                                     FROM pinjaman p
                                     LEFT JOIN jenis_pinjaman jp ON p.id_jenis_pinjaman = jp.id
-                                    WHERE p.id_anggota = '$id_anggota_int' AND p.status IN ('dicairkan')
+                                    WHERE p.id_anggota = '$id_anggota' AND p.status IN ('dicairkan')
                                     ORDER BY p.id DESC
+                                    LIMIT $limit_pinjam OFFSET $offset_pinjam
                                 ");
                                 if(mysqli_num_rows($qPinjamanList) > 0):
                                     while($pl = mysqli_fetch_assoc($qPinjamanList)):
@@ -368,8 +388,8 @@ include '../../includes/sidebar.php';
                                             <span class="badge text-bg-primary">Berjalan</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="d-print-none">
-                                        <a href="../pinjaman/angsuran.php?id_pinjaman=<?= $pl['id'] ?>" class="btn btn-sm btn-info text-white" title="Bayar Angsuran"><i class="fa fa-money-check"></i></a>
+                                    <td>
+                                        <a href="../pinjaman/angsuran.php?id_pinjaman=<?= $pl['id'] ?>" class="btn bi bi-cash btn-sm btn-info text-white" title="Bayar Angsuran"></a>
                                     </td>
                                 </tr>
                                 <?php 
@@ -381,6 +401,34 @@ include '../../includes/sidebar.php';
                             </tbody>
                         </table>
                     </div>
+                    
+                    <!-- PAGINATION PINJAMAN -->
+                    <?php if ($total_pages_pinjam > 1): ?>
+                    <nav aria-label="Pagination pinjaman" class="d-flex justify-content-end p-3 border-top">
+                        <ul class="pagination pagination-sm mb-0">
+                            <!-- Previous Link -->
+                            <li class="page-item <?= ($page_pinjam <= 1) ? 'disabled' : '' ?>">
+                                <a class="page-link" href="<?= ($page_pinjam <= 1) ? '#' : '?page_pinjam=' . ($page_pinjam - 1) ?>" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            
+                            <!-- Page Numbers -->
+                            <?php for($i = 1; $i <= $total_pages_pinjam; $i++): ?>
+                            <li class="page-item <?= ($page_pinjam == $i) ? 'active' : '' ?>">
+                                <a class="page-link" href="?page_pinjam=<?= $i ?>"><?= $i ?></a>
+                            </li>
+                            <?php endfor; ?>
+                            
+                            <!-- Next Link -->
+                            <li class="page-item <?= ($page_pinjam >= $total_pages_pinjam) ? 'disabled' : '' ?>">
+                                <a class="page-link" href="<?= ($page_pinjam >= $total_pages_pinjam) ? '#' : '?page_pinjam=' . ($page_pinjam + 1) ?>" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
