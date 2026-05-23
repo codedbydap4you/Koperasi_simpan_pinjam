@@ -41,7 +41,7 @@ $total_simpanan = $rSimpanan['total_simpanan'] ?? 0;
 $qPinjamanAktif = mysqli_query($koneksi, "
     SELECT SUM(total_pinjaman) as total_pinjaman_aktif
     FROM pinjaman 
-    WHERE id_anggota = '$id_anggota_int' AND status = 'dicairkan'
+    WHERE id_anggota = '$id_ref' AND status = 'dicairkan'
 ");
 $rPinjamanAktif = mysqli_fetch_assoc($qPinjamanAktif);
 $total_pinjaman_aktif = $rPinjamanAktif['total_pinjaman_aktif'] ?? 0;
@@ -50,7 +50,7 @@ $total_pinjaman_aktif = $rPinjamanAktif['total_pinjaman_aktif'] ?? 0;
 $qSisaPinjaman = mysqli_query($koneksi, "
     SELECT SUM(sisa_pinjaman) as total_sisa
     FROM pinjaman 
-    WHERE id_anggota = '$id_anggota_int' AND status = 'dicairkan'
+    WHERE id_anggota = '$id_ref' AND status = 'dicairkan'
 ");
 $rSisaPinjaman = mysqli_fetch_assoc($qSisaPinjaman);
 $total_sisa_pinjaman = $rSisaPinjaman['total_sisa'] ?? 0;
