@@ -215,7 +215,13 @@ $openPengaturan= (strpos($currentUri, '/pengaturan/')!== false);  //disesuaikan 
                             👤 Profil
                         </a>
                     </li>
-            
+                    <?php if ($role == 'admin'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark py-1" href="<?= BASE_URL ?>cleanup_orphaned_data.php">
+                            🧹 Cleanup Data Orphaned
+                        </a>
+                    </li>
+                    <?php endif; ?>
                 </ul>
             </div>
 

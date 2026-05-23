@@ -188,8 +188,8 @@ if ($id_pinjaman_aktif > 0) {
                                 ?>
                                 <tr class="<?= $is_active ?>">
                                     <td>
-                                        <strong><?= htmlspecialchars($row['kode_pinjaman']) ?></strong><br>
-                                        <small><?= htmlspecialchars($row['nama_anggota'] ? $row['nama_anggota'] : 'ID '.$row['id_anggota']) ?></small><br>
+                                        <strong><?= htmlspecialchars($row['kode_pinjaman'] ?? '') ?></strong><br>
+                                        <small><?= htmlspecialchars(($row['nama_anggota'] ?? 'ID ' . ($row['id_anggota'] ?? ''))) ?></small><br>
                                         <?php if($row['status'] == 'lunas'): ?>
                                             <span class="badge text-bg-success">Lunas</span>
                                         <?php else: ?>
@@ -247,7 +247,7 @@ if ($id_pinjaman_aktif > 0) {
             ?>
             <div class="card shadow-sm">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold">Detail Angsuran: <?= htmlspecialchars($dPinjam['kode_pinjaman']) ?> (<?= htmlspecialchars($dPinjam['nama_anggota']) ?>)</h6>
+                    <h6 class="m-0 font-weight-bold">Detail Angsuran: <?= htmlspecialchars($dPinjam['kode_pinjaman'] ?? '') ?> (<?= htmlspecialchars($dPinjam['nama_anggota'] ?? '') ?>)</h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
